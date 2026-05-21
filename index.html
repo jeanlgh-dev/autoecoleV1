@@ -7,190 +7,482 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 <style>
   :root {
-    --c-primary: #1D9E75;
-    --c-primary-light: #E1F5EE;
-    --c-primary-dark: #085041;
-    --c-accent: #378ADD;
-    --c-accent-light: #E6F1FB;
-    --c-warn: #BA7517;
-    --c-warn-light: #FAEEDA;
-    --c-danger: #A32D2D;
-    --c-danger-light: #FCEBEB;
-    --c-gray: #F1EFE8;
-    --c-gray-dark: #5F5E5A;
-    --text: #1a1a1a;
-    --text-muted: #5F5E5A;
-    --bg: #ffffff;
-    --bg-2: #F8F9FA;
-    --border: rgba(0,0,0,0.1);
-    --radius: 12px;
-    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --c-primary: #1D9E75; --c-primary-light: #E1F5EE; --c-primary-dark: #085041;
+    --c-accent: #378ADD; --c-accent-light: #E6F1FB;
+    --c-warn: #BA7517; --c-warn-light: #FAEEDA;
+    --c-danger: #A32D2D; --c-danger-light: #FCEBEB;
+    --c-gray: #F1EFE8; --c-gray-dark: #5F5E5A;
+    --text: #1a1a1a; --text-muted: #5F5E5A;
+    --bg: #ffffff; --bg-2: #F8F9FA; --border: rgba(0,0,0,0.1);
+    --radius: 12px; --shadow: 0 2px 12px rgba(0,0,0,0.06);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--text); background: var(--bg); font-size: 15px; line-height: 1.6; }
 
+  /* OVERLAY PAGE */
+  .overlay-page { display:none; position:fixed; inset:0; background:var(--bg); z-index:999; overflow-y:auto; }
+  .overlay-page.open { display:block; }
+  .overlay-header { position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--border); padding:0 1.5rem; display:flex; align-items:center; justify-content:space-between; height:56px; z-index:10; }
+  .overlay-header h2 { font-size:1rem; font-weight:600; color:var(--c-primary-dark); }
+  .overlay-close { background:none; border:1px solid var(--border); border-radius:8px; padding:6px 14px; cursor:pointer; font-size:13px; color:var(--text-muted); display:flex; align-items:center; gap:6px; transition:background 0.15s; }
+  .overlay-close:hover { background:var(--bg-2); }
+  .overlay-body { max-width:900px; margin:0 auto; padding:2rem 1.5rem 4rem; }
+  .overlay-body h1 { font-size:1.8rem; font-weight:700; color:var(--c-primary-dark); margin-bottom:0.5rem; }
+  .overlay-body .subtitle { color:var(--text-muted); margin-bottom:2rem; font-size:1rem; }
+
   /* NAV */
-  nav { position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 1rem; }
-  .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 56px; }
-  .nav-logo { font-weight: 700; font-size: 16px; color: var(--c-primary-dark); display: flex; align-items: center; gap: 8px; }
-  .nav-links { display: flex; gap: 4px; }
-  .nav-links a { padding: 6px 12px; border-radius: 8px; font-size: 13px; text-decoration: none; color: var(--text-muted); cursor: pointer; transition: background 0.15s, color 0.15s; }
-  .nav-links a:hover, .nav-links a.active { background: var(--c-primary-light); color: var(--c-primary-dark); }
-  .hamburger { display: none; background: none; border: none; cursor: pointer; font-size: 22px; color: var(--text); }
+  nav#top-nav { position:sticky; top:0; z-index:100; background:var(--bg); border-bottom:1px solid var(--border); }
+  .nav-inner { max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; height:56px; padding:0 1rem; }
+  .nav-logo { font-weight:700; font-size:16px; color:var(--c-primary-dark); display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  .nav-links { display:flex; gap:2px; }
+  /* HOVER EFFECT NAV */
+  .nav-links a { position:relative; display:inline-block; padding:7px 13px; font-size:13px; text-decoration:none; color:var(--c-gray-dark); font-weight:600; text-transform:uppercase; cursor:pointer; letter-spacing:0.3px; transition:color 0.25s; border-radius:0; }
+  .nav-links a .nav-bg { position:absolute; top:2px; left:0; width:100%; height:calc(100% - 4px); background:var(--c-primary-dark); transform:scaleY(0); opacity:0; transform-origin:top; transition:transform 0.25s, opacity 0.25s; z-index:0; }
+  .nav-links a .nav-border { position:absolute; inset:0; border-top:2px solid var(--c-primary-dark); border-bottom:2px solid var(--c-primary-dark); transform:scaleY(2); opacity:0; transform-origin:center; transition:transform 0.25s, opacity 0.25s; z-index:0; }
+  .nav-links a .nav-label { position:relative; z-index:1; transition:color 0.25s; }
+  .nav-links a:hover .nav-bg { transform:scaleY(1); opacity:1; }
+  .nav-links a:hover .nav-border { transform:scaleY(1); opacity:1; }
+  .nav-links a:hover .nav-label { color:white; }
+  .nav-links a.active .nav-bg { transform:scaleY(1); opacity:1; }
+  .nav-links a.active .nav-border { transform:scaleY(1); opacity:1; }
+  .nav-links a.active .nav-label { color:white; }
+  .hamburger { display:none; background:none; border:none; cursor:pointer; padding:4px; }
+  .ham-line { display:block; width:24px; height:2px; background:var(--text); margin:5px 0; transition:transform 0.3s, opacity 0.3s; }
+  .hamburger.open .ham-line:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+  .hamburger.open .ham-line:nth-child(2) { opacity:0; }
+  .hamburger.open .ham-line:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+  .mobile-nav { display:none; border-top:1px solid var(--border); background:var(--bg); }
+  .mobile-nav.open { display:block; }
+  .mobile-nav a { display:block; padding:12px 1.5rem; font-size:14px; font-weight:600; text-transform:uppercase; color:var(--text-muted); text-decoration:none; cursor:pointer; border-bottom:1px solid var(--border); letter-spacing:0.3px; transition:background 0.15s, color 0.15s; }
+  .mobile-nav a:hover { background:var(--c-primary-light); color:var(--c-primary-dark); }
 
   /* HERO */
-  .hero { background: linear-gradient(135deg, var(--c-primary-light) 0%, var(--c-accent-light) 100%); padding: 4rem 1rem 3rem; text-align: center; }
-  .hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; color: var(--c-primary-dark); margin-bottom: 1rem; }
-  .hero p { font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem; }
-  .hero-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .badge { background: white; border: 1px solid var(--border); border-radius: 20px; padding: 6px 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .hero { background:linear-gradient(135deg, var(--c-primary-light) 0%, var(--c-accent-light) 100%); padding:4rem 1rem 3rem; text-align:center; }
+  .hero h1 { font-size:clamp(1.8rem,4vw,2.8rem); font-weight:700; color:var(--c-primary-dark); margin-bottom:1rem; }
+  .hero p { font-size:1.1rem; color:var(--text-muted); max-width:600px; margin:0 auto 2rem; }
+  .hero-badges { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .badge { background:white; border:1px solid var(--border); border-radius:20px; padding:6px 16px; font-size:13px; color:var(--text-muted); display:flex; align-items:center; gap:6px; }
 
-  /* SECTIONS */
-  section { padding: 3rem 1rem; }
-  .section-inner { max-width: 1100px; margin: 0 auto; }
-  .section-header { text-align: center; margin-bottom: 2.5rem; }
-  .section-header h2 { font-size: 1.8rem; font-weight: 700; color: var(--c-primary-dark); margin-bottom: 0.5rem; }
-  .section-header p { color: var(--text-muted); font-size: 1rem; }
-  .section-alt { background: var(--bg-2); }
+  section { padding:3rem 1rem; }
+  .section-inner { max-width:1100px; margin:0 auto; }
+  .section-header { text-align:center; margin-bottom:2.5rem; }
+  .section-header h2 { font-size:1.8rem; font-weight:700; color:var(--c-primary-dark); margin-bottom:0.5rem; }
+  .section-header p { color:var(--text-muted); font-size:1rem; }
+  .section-alt { background:var(--bg-2); }
 
   /* TIMELINE */
-  .timeline { position: relative; }
-  .timeline::before { content: ''; position: absolute; left: 28px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--c-primary), var(--c-accent)); }
-  .tl-item { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; cursor: pointer; }
-  .tl-dot { width: 58px; min-width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: transform 0.2s; z-index: 1; border: 3px solid white; box-shadow: 0 0 0 2px var(--c-primary); background: var(--c-primary-light); color: var(--c-primary-dark); }
-  .tl-item:hover .tl-dot { transform: scale(1.1); }
-  .tl-content { flex: 1; background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; transition: box-shadow 0.2s; }
-  .tl-content:hover { box-shadow: var(--shadow); }
-  .tl-content h3 { font-size: 1rem; font-weight: 600; color: var(--c-primary-dark); margin-bottom: 0.25rem; }
-  .tl-content .tl-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px; }
-  .tl-content p { font-size: 14px; color: var(--text-muted); }
-  .tl-body { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-  .tl-body.open { display: block; }
-  .tl-body ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-  .tl-body li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
-  .tl-body li i { color: var(--c-primary); margin-top: 2px; min-width: 16px; }
+  .timeline { position:relative; }
+  .timeline::before { content:''; position:absolute; left:28px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, var(--c-primary), var(--c-accent)); }
+  .tl-item { display:flex; gap:1.5rem; margin-bottom:1.5rem; cursor:pointer; }
+  .tl-dot { width:58px; min-width:58px; height:58px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; transition:transform 0.2s; z-index:1; border:3px solid white; box-shadow:0 0 0 2px var(--c-primary); background:var(--c-primary-light); color:var(--c-primary-dark); }
+  .tl-item:hover .tl-dot { transform:scale(1.1); }
+  .tl-content { flex:1; background:white; border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; transition:box-shadow 0.2s; }
+  .tl-content:hover { box-shadow:var(--shadow); }
+  .tl-content h3 { font-size:1rem; font-weight:600; color:var(--c-primary-dark); margin-bottom:0.25rem; }
+  .tl-meta { font-size:12px; color:var(--text-muted); margin-bottom:0.5rem; display:flex; align-items:center; gap:6px; }
+  .tl-content p { font-size:14px; color:var(--text-muted); }
+  .tl-body { display:none; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); }
+  .tl-body.open { display:block; }
+  .tl-body ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .tl-body li { display:flex; align-items:flex-start; gap:10px; font-size:14px; }
+  .tl-body li i { color:var(--c-primary); margin-top:2px; min-width:16px; }
+  .tl-actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+  .btn-astuce { display:inline-flex; align-items:center; gap:6px; padding:8px 18px; background:var(--c-primary); color:white; border:none; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; transition:background 0.15s, transform 0.1s; }
+  .btn-astuce:hover { background:var(--c-primary-dark); transform:translateY(-1px); }
+  .btn-astuce.blue { background:var(--c-accent); }
+  .btn-astuce.blue:hover { background:#185FA5; }
 
-  /* CARDS GRID */
-  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
-  .card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; }
-  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-  .card-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 1rem; }
-  .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--c-primary-dark); }
-  .card p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
-  .card-green .card-icon { background: var(--c-primary-light); color: var(--c-primary); }
-  .card-blue .card-icon { background: var(--c-accent-light); color: var(--c-accent); }
-  .card-warn .card-icon { background: var(--c-warn-light); color: var(--c-warn); }
-  .card-danger .card-icon { background: var(--c-danger-light); color: var(--c-danger); }
+  /* CARDS */
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.25rem; }
+  .card { background:white; border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; transition:transform 0.2s, box-shadow 0.2s; }
+  .card:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+  .card-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:1rem; }
+  .card h3 { font-size:1rem; font-weight:600; margin-bottom:0.5rem; color:var(--c-primary-dark); }
+  .card p { font-size:14px; color:var(--text-muted); line-height:1.6; }
+  .card-green .card-icon { background:var(--c-primary-light); color:var(--c-primary); }
+  .card-blue .card-icon { background:var(--c-accent-light); color:var(--c-accent); }
+  .card-warn .card-icon { background:var(--c-warn-light); color:var(--c-warn); }
+  .card-danger .card-icon { background:var(--c-danger-light); color:var(--c-danger); }
 
-  /* TIPS TABS */
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
-  .tab-btn { padding: 8px 18px; border-radius: 20px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-size: 14px; color: var(--text-muted); transition: all 0.15s; }
-  .tab-btn.active { background: var(--c-primary); border-color: var(--c-primary); color: white; }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-
-  /* TIP CARDS */
-  .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-  .tip-card { background: white; border-left: 4px solid var(--c-primary); border-radius: 0 var(--radius) var(--radius) 0; padding: 1rem 1.25rem; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .tip-card.warn { border-left-color: var(--c-warn); }
-  .tip-card.danger { border-left-color: var(--c-danger); }
-  .tip-card.blue { border-left-color: var(--c-accent); }
-  .tip-card h4 { font-size: 13px; font-weight: 600; color: var(--c-primary-dark); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-  .tip-card.warn h4 { color: var(--c-warn); }
-  .tip-card.danger h4 { color: var(--c-danger); }
-  .tip-card.blue h4 { color: var(--c-accent); }
-  .tip-card p { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
-  .tip-example { margin-top: 8px; background: var(--bg-2); border-radius: 6px; padding: 8px 10px; font-size: 12px; color: var(--c-primary-dark); font-style: italic; }
-  .tip-card.warn .tip-example { color: var(--c-warn); }
-  .tip-card.danger .tip-example { color: var(--c-danger); }
-  .tip-card.blue .tip-example { color: var(--c-accent); }
-
-  /* CHECKLIST */
-  .checklist { display: flex; flex-direction: column; gap: 8px; }
-  .check-item { display: flex; align-items: flex-start; gap: 12px; background: white; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; transition: background 0.15s; }
-  .check-item:hover { background: var(--c-primary-light); }
-  .check-box { width: 22px; min-width: 22px; height: 22px; border-radius: 5px; border: 2px solid var(--c-primary); display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
-  .check-item.checked .check-box { background: var(--c-primary); }
-  .check-item.checked .check-box i { color: white; }
-  .check-item.checked span { text-decoration: line-through; color: var(--text-muted); }
-  .check-box i { font-size: 13px; color: transparent; }
-  .check-item span { font-size: 14px; }
+  /* TIPS */
+  .tips-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
+  .tip-card { background:white; border-left:4px solid var(--c-primary); border-radius:0 var(--radius) var(--radius) 0; padding:1rem 1.25rem; border-top:1px solid var(--border); border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
+  .tip-card.warn { border-left-color:var(--c-warn); }
+  .tip-card.danger { border-left-color:var(--c-danger); }
+  .tip-card.blue { border-left-color:var(--c-accent); }
+  .tip-card h4 { font-size:13px; font-weight:600; color:var(--c-primary-dark); margin-bottom:6px; display:flex; align-items:center; gap:8px; }
+  .tip-card.warn h4 { color:var(--c-warn); }
+  .tip-card.danger h4 { color:var(--c-danger); }
+  .tip-card.blue h4 { color:var(--c-accent); }
+  .tip-card p { font-size:13px; color:var(--text-muted); line-height:1.55; }
+  .tip-example { margin-top:8px; background:var(--bg-2); border-radius:6px; padding:8px 10px; font-size:12px; color:var(--c-primary-dark); font-style:italic; }
+  .tip-card.warn .tip-example { color:var(--c-warn); }
+  .tip-card.danger .tip-example { color:var(--c-danger); }
+  .tip-card.blue .tip-example { color:var(--c-accent); }
 
   /* ACCORDION */
-  .accordion { display: flex; flex-direction: column; gap: 8px; }
-  .acc-item { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .acc-header { padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 500; font-size: 15px; transition: background 0.15s; }
-  .acc-header:hover { background: var(--bg-2); }
-  .acc-header i.ti-chevron-down { transition: transform 0.25s; color: var(--text-muted); }
-  .acc-item.open .acc-header i.ti-chevron-down { transform: rotate(180deg); }
-  .acc-body { display: none; padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }
-  .acc-body.open { display: block; padding-top: 1rem; }
+  .accordion { display:flex; flex-direction:column; gap:8px; }
+  .acc-item { background:white; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .acc-header { padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:500; font-size:15px; transition:background 0.15s; }
+  .acc-header:hover { background:var(--bg-2); }
+  .acc-header i.ti-chevron-down { transition:transform 0.25s; color:var(--text-muted); }
+  .acc-item.open .acc-header i.ti-chevron-down { transform:rotate(180deg); }
+  .acc-body { display:none; padding:0 1.25rem 1.25rem; border-top:1px solid var(--border); }
+  .acc-body.open { display:block; padding-top:1rem; }
 
   /* DOCS TABLE */
-  .docs-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .docs-table th { text-align: left; padding: 10px 14px; background: var(--c-primary-light); color: var(--c-primary-dark); font-weight: 600; }
-  .docs-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  .docs-table tr:last-child td { border-bottom: none; }
-  .docs-table tr:hover td { background: var(--bg-2); }
-  .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
-  .tag-required { background: var(--c-danger-light); color: var(--c-danger); }
-  .tag-optional { background: var(--c-warn-light); color: var(--c-warn); }
-  .tag-info { background: var(--c-accent-light); color: var(--c-accent); }
+  .docs-table { width:100%; border-collapse:collapse; font-size:14px; }
+  .docs-table th { text-align:left; padding:10px 14px; background:var(--c-primary-light); color:var(--c-primary-dark); font-weight:600; }
+  .docs-table td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .docs-table tr:last-child td { border-bottom:none; }
+  .docs-table tr:hover td { background:var(--bg-2); }
+  .tag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; }
+  .tag-required { background:var(--c-danger-light); color:var(--c-danger); }
+  .tag-optional { background:var(--c-warn-light); color:var(--c-warn); }
 
-  /* REGION CARDS */
-  .region-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-  .region-card { border-radius: var(--radius); padding: 1.5rem; cursor: pointer; transition: transform 0.2s; }
-  .region-card:hover { transform: translateY(-2px); }
-  .region-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
-  .region-card p { font-size: 13px; opacity: 0.85; }
-  .region-vl { background: var(--c-primary-light); color: var(--c-primary-dark); border: 1.5px solid var(--c-primary); }
-  .region-w { background: var(--c-accent-light); color: #0C447C; border: 1.5px solid var(--c-accent); }
-  .region-bxl { background: var(--c-warn-light); color: #633806; border: 1.5px solid var(--c-warn); }
+  /* CHECKLIST */
+  .checklist { display:flex; flex-direction:column; gap:8px; }
+  .check-item { display:flex; align-items:flex-start; gap:12px; background:white; border:1px solid var(--border); border-radius:8px; padding:10px 14px; cursor:pointer; transition:background 0.15s; }
+  .check-item:hover { background:var(--c-primary-light); }
+  .check-box { width:22px; min-width:22px; height:22px; border-radius:5px; border:2px solid var(--c-primary); display:flex; align-items:center; justify-content:center; transition:background 0.15s; }
+  .check-item.checked .check-box { background:var(--c-primary); }
+  .check-item.checked .check-box i { color:white; }
+  .check-item.checked span { text-decoration:line-through; color:var(--text-muted); }
+  .check-box i { font-size:13px; color:transparent; }
+  .check-item span { font-size:14px; }
+  .progress-track { background:var(--c-gray); border-radius:10px; height:8px; overflow:hidden; margin:6px 0; }
+  .progress-fill { height:100%; border-radius:10px; background:var(--c-primary); transition:width 0.4s; }
 
-  /* PROGRESS BAR */
-  .progress-track { background: var(--c-gray); border-radius: 10px; height: 8px; overflow: hidden; margin: 6px 0; }
-  .progress-fill { height: 100%; border-radius: 10px; background: var(--c-primary); transition: width 0.4s; }
+  /* REGIONS */
+  .region-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; }
+  .region-card { border-radius:var(--radius); padding:1.5rem; cursor:pointer; transition:transform 0.2s; }
+  .region-card:hover { transform:translateY(-2px); }
+  .region-card h3 { font-size:1rem; font-weight:600; margin-bottom:0.5rem; }
+  .region-card p { font-size:13px; opacity:0.85; }
+  .region-vl { background:var(--c-primary-light); color:var(--c-primary-dark); border:1.5px solid var(--c-primary); }
+  .region-w { background:var(--c-accent-light); color:#0C447C; border:1.5px solid var(--c-accent); }
+  .region-bxl { background:var(--c-warn-light); color:#633806; border:1.5px solid var(--c-warn); }
 
-  /* FOOTER */
-  footer { background: var(--c-primary-dark); color: white; text-align: center; padding: 2rem 1rem; font-size: 13px; opacity: 0.9; }
+  /* ROADBOOK */
+  .roadbook-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+  .rb-card { background:white; border:1px solid var(--border); border-radius:var(--radius); padding:1.25rem; text-align:center; }
+  .rb-card .rb-num { font-size:2rem; font-weight:700; color:var(--c-primary); margin-bottom:4px; }
+  .rb-card .rb-label { font-size:13px; color:var(--text-muted); }
+  .rb-section { background:white; border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; margin-bottom:1rem; }
+  .rb-section h3 { font-size:1rem; font-weight:600; color:var(--c-primary-dark); margin-bottom:1rem; display:flex; align-items:center; gap:8px; }
+  .rb-list { display:flex; flex-direction:column; gap:8px; }
+  .rb-row { display:flex; align-items:flex-start; gap:10px; font-size:14px; padding:6px 0; border-bottom:1px solid var(--border); }
+  .rb-row:last-child { border-bottom:none; }
+  .rb-row i { color:var(--c-primary); margin-top:3px; }
+  .rb-row strong { min-width:120px; font-weight:600; font-size:13px; }
 
-  /* MOBILE NAV DRAWER */
-  .mobile-nav { display: none; flex-direction: column; gap: 4px; padding: 0.75rem 0; border-top: 1px solid var(--border); }
-  .mobile-nav a { padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--text-muted); font-size: 14px; cursor: pointer; }
-  .mobile-nav a:hover { background: var(--c-primary-light); color: var(--c-primary-dark); }
+  /* EPREUVE CARDS */
+  .epreuve-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.25rem; margin-bottom:2rem; }
+  .ep-card { background:white; border:2px solid var(--border); border-radius:var(--radius); padding:1.5rem; text-align:center; cursor:pointer; transition:all 0.2s; }
+  .ep-card:hover, .ep-card.active { border-color:var(--c-primary); background:var(--c-primary-light); }
+  .ep-card i { font-size:2rem; color:var(--c-primary); margin-bottom:0.75rem; display:block; }
+  .ep-card h3 { font-size:0.95rem; font-weight:700; color:var(--c-primary-dark); margin-bottom:4px; }
+  .ep-card p { font-size:12px; color:var(--text-muted); }
 
-  @media (max-width: 768px) {
-    .nav-links { display: none; }
-    .hamburger { display: block; }
-    .mobile-nav.open { display: flex; }
-    .timeline::before { left: 22px; }
-    .tl-dot { width: 46px; min-width: 46px; height: 46px; }
-    section { padding: 2rem 1rem; }
-    .hero { padding: 2.5rem 1rem 2rem; }
+  /* QA LIST */
+  .qa-list { display:flex; flex-direction:column; gap:8px; }
+  .qa-item { background:white; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .qa-q { padding:12px 16px; font-weight:600; font-size:14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:background 0.15s; }
+  .qa-q:hover { background:var(--bg-2); }
+  .qa-q i { transition:transform 0.25s; color:var(--text-muted); font-size:16px; }
+  .qa-item.open .qa-q i { transform:rotate(180deg); }
+  .qa-a { display:none; padding:10px 16px 14px; border-top:1px solid var(--border); font-size:14px; color:var(--text-muted); line-height:1.6; background:var(--bg-2); }
+  .qa-item.open .qa-a { display:block; }
+  .qa-a strong { color:var(--c-primary-dark); }
+
+  /* TABS */
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:1.5rem; }
+  .tab-btn { padding:8px 18px; border-radius:20px; border:1.5px solid var(--border); background:white; cursor:pointer; font-size:14px; color:var(--text-muted); transition:all 0.15s; }
+  .tab-btn.active { background:var(--c-primary); border-color:var(--c-primary); color:white; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  footer { background:var(--c-primary-dark); color:white; text-align:center; padding:2rem 1rem; font-size:13px; opacity:0.9; }
+
+  @media (max-width:768px) {
+    .nav-links { display:none; }
+    .hamburger { display:block; }
+    .timeline::before { left:22px; }
+    .tl-dot { width:46px; min-width:46px; height:46px; }
+    section { padding:2rem 1rem; }
+    .hero { padding:2.5rem 1rem 2rem; }
   }
 </style>
 </head>
 <body>
 
-<!-- NAV -->
+<!-- ═══════════ OVERLAY: EXAMEN THÉORIQUE ═══════════ -->
+<div class="overlay-page" id="page-theorique">
+  <div class="overlay-header">
+    <h2><i class="ti ti-certificate" style="margin-right:6px;color:var(--c-primary)"></i>Astuces & questions — Examen théorique</h2>
+    <button class="overlay-close" onclick="closePage('page-theorique')"><i class="ti ti-arrow-left"></i> Retour au site</button>
+  </div>
+  <div class="overlay-body">
+    <h1>Réussir l'examen théorique</h1>
+    <p class="subtitle">50 questions · 41 bonnes réponses minimum · 50 minutes · Questions images et vidéos incluses</p>
+
+    <div class="tabs" id="tabs-theo-page">
+      <button class="tab-btn active" onclick="switchTabPage('theo-page','pieges')">Questions pièges</button>
+      <button class="tab-btn" onclick="switchTabPage('theo-page','priorites')">Priorités</button>
+      <button class="tab-btn" onclick="switchTabPage('theo-page','meteo')">Météo & distances</button>
+      <button class="tab-btn" onclick="switchTabPage('theo-page','images')">Questions images</button>
+      <button class="tab-btn" onclick="switchTabPage('theo-page','erreurs')">Erreurs à éviter</button>
+      <button class="tab-btn" onclick="switchTabPage('theo-page','qr')">Questions fréquentes</button>
+    </div>
+
+    <div id="theo-page-pieges" class="tab-panel active">
+      <div class="tips-grid" style="margin-bottom:1.5rem">
+        <div class="tip-card warn"><h4><i class="ti ti-alert-triangle"></i> Lis jusqu'au dernier mot</h4><p>Les mots "toujours", "jamais", "sauf si", "uniquement" changent complètement le sens. Ralentis sur ces formulations.</p><div class="tip-example">"Tu dois toujours céder le passage à droite" — vérifie si un panneau ou feu modifie cette règle.</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-shield-check"></i> En cas de doute → sécurité max</h4><p>Entre deux réponses hésitantes, choisis systématiquement celle qui maximise la sécurité des usagers.</p><div class="tip-example">"Hésites entre maintenir la vitesse et ralentir ? → Ralentis toujours."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-eye"></i> Piéton proche du passage</h4><p>Si un piéton est à moins de 3–4 m d'un passage pour piétons, même sans regarder la route, considère qu'il va traverser.</p><div class="tip-example">"Piéton sur le trottoir près du passage → ralentis et prépare-toi à t'arrêter."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-bike"></i> Cycliste à droite</h4><p>Avant de tourner à droite : vérifie systématiquement la piste cyclable. Un cycliste sur sa piste est toujours prioritaire.</p><div class="tip-example">"Tourner à droite = miroir + angle mort + piste cyclable avant d'agir."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-ambulance"></i> Véhicules prioritaires</h4><p>Ambulance, pompiers, police avec gyrophare = tu t'écartes TOUJOURS, même si tu as la priorité.</p><div class="tip-example">"Sirène audible → dégager à droite, s'arrêter si nécessaire."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-clock"></i> Gestion du temps (chronométré)</h4><p>Ne reste pas bloqué plus de 60 secondes sur une question. Marque une réponse probable et reviens si le temps le permet.</p><div class="tip-example">"50 questions en 50 min = 1 min max par question. Avance, ne reste pas bloqué."</div></div>
+      </div>
+    </div>
+
+    <div id="theo-page-priorites" class="tab-panel">
+      <div class="tips-grid">
+        <div class="tip-card"><h4><i class="ti ti-arrow-merge"></i> Règle de droite</h4><p>Par défaut en Belgique : priorité de droite. Mais tout panneau, feu ou marquage peut y déroger — vérifie toujours la signalisation.</p><div class="tip-example">"Pas de panneau → priorité à droite. Panneau prioritaire → tu passes. Céder le passage → tu attends."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-route-square"></i> Rond-points</h4><p>Dans un rond-point en Belgique : priorité aux véhicules déjà dans le rond-point. C'est l'inverse de la règle de droite classique.</p><div class="tip-example">"À l'entrée du rond-point → tu cèdes aux véhicules déjà engagés (sauf panneau contraire)."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-train"></i> Passages à niveau</h4><p>Priorité absolue sur la circulation routière. Feu orange clignotant = s'arrêter même si la voie semble libre.</p><div class="tip-example">"Sonnerie + barrière = stop absolu. Même sans barrière, signal actif = stop."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-bus"></i> Bus et trams</h4><p>Le tram est prioritaire en circulation. Le bus qui signale sa sortie d'arrêt : tu dois lui céder le passage en Belgique.</p><div class="tip-example">"Bus avec clignotant gauche allumé à un arrêt → lui laisser le passage."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-barrier-block"></i> Passage piétons</h4><p>Un piéton engagé sur un passage a une priorité absolue. Tu dois t'arrêter même si le feu est vert pour toi (certaines configurations).</p><div class="tip-example">"Feux : vert voiture + piéton qui traverse déjà → piéton prioritaire, tu attends."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-road"></i> Voie rapide / autoroute</h4><p>Priorité aux véhicules déjà sur la voie rapide. Tu dois t'insérer sans les forcer à freiner ou s'écarter.</p><div class="tip-example">"Bretelle d'accès = tu t'adaptes à la circulation. Jamais l'inverse."</div></div>
+      </div>
+    </div>
+
+    <div id="theo-page-meteo" class="tab-panel">
+      <div class="tips-grid">
+        <div class="tip-card blue"><h4><i class="ti ti-cloud-rain"></i> Pluie</h4><p>Distance de sécurité x2. Feux de croisement obligatoires. Vitesse réduite. Attention à l'aquaplaning.</p><div class="tip-example">"Pluie légère → x1,5. Pluie forte → x2. Aquaplaning → ne freine pas, lâche l'accélérateur."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-cloud-fog"></i> Brouillard</h4><p>Visibilité &lt; 50m : antibrouillard avant + arrière obligatoires. Vitesse max 50 km/h hors agglomération.</p><div class="tip-example">"Brouillard + autoroute → 50 km/h, antibrouillard AR obligatoire, distance augmentée."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-moon"></i> Nuit</h4><p>Feux de croisement en agglomération. Feux de route hors agglomération. Éblouissement : regarde le bord droit de la chaussée.</p><div class="tip-example">"Éblouissement → regard côté droit + réduire vitesse + ne pas fermer les yeux."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-snowflake"></i> Neige / verglas</h4><p>Distance de sécurité x5 à x10. Freine progressivement. Réduis la vitesse AVANT les courbes et les virages.</p><div class="tip-example">"Verglas à 50 km/h → distance d'arrêt peut dépasser 150 m. Ralentis avant les courbes."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-ruler"></i> Règle des 2 secondes</h4><p>Temps de parcours minimal après le véhicule précédent = 2 secondes (temps sec). Pluie : 4 sec. Neige : 10 sec.</p><div class="tip-example">"Voiture dépasse un poteau → tu dois dépasser ce poteau 2 secondes plus tard minimum."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-car-crash"></i> Distance de freinage</h4><p>À 50 km/h : ~42 m total. À 90 km/h : ~115 m. Doubler la vitesse = x4 la distance de freinage.</p><div class="tip-example">"La distance de freinage augmente avec le CARRÉ de la vitesse, pas proportionnellement."</div></div>
+      </div>
+    </div>
+
+    <div id="theo-page-images" class="tab-panel">
+      <div class="tips-grid">
+        <div class="tip-card"><h4><i class="ti ti-scan"></i> Analyse en 3 zones</h4><p>Premier plan (immédiat) → milieu (10–30m) → fond (panneaux, signalisation). Balaye systématiquement.</p><div class="tip-example">"Fond = panneaux cachés par des arbres, feux, lignes au sol. Vérifie toujours le fond."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-sign-right"></i> Panneaux en arrière-plan</h4><p>Les pièges visuels cachent souvent un panneau STOP, céder le passage ou une zone 30 en arrière-plan peu visible.</p><div class="tip-example">"Intersection libre en apparence → cherche un panneau STOP masqué par un élément en fond."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-line-dashed"></i> Marquages au sol</h4><p>Lignes discontinues, continues, passages piétons donnent des indices essentiels sur la priorité et les interdictions.</p><div class="tip-example">"Ligne blanche continue → interdiction de franchissement ou de dépassement."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-video"></i> Scènes vidéo</h4><p>Regarde l'ensemble de la scène avant de répondre. Les indices décisifs arrivent souvent en fin de clip.</p><div class="tip-example">"Piéton qui accélère vers le passage à 3 sec de la fin → il va traverser, réponds en conséquence."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-users"></i> Groupes de piétons</h4><p>Enfants, personnes âgées, groupe : interprète toujours le risque maximal. L'un d'eux peut s'engager sans regarder.</p><div class="tip-example">"Groupe d'enfants sur le trottoir = ralentis et prépare-toi à t'arrêter, même sans passage."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-arrows-left-right"></i> Vitesse relative</h4><p>Dans les questions sur l'évaluation de vitesse, tiens compte du déplacement visible entre le début et la fin du clip.</p><div class="tip-example">"Véhicule qui semble rapprocher vite → il roule vite, adapte ta réponse."</div></div>
+      </div>
+    </div>
+
+    <div id="theo-page-erreurs" class="tab-panel">
+      <div class="tips-grid">
+        <div class="tip-card danger"><h4><i class="ti ti-x"></i> Lire trop vite</h4><p>Erreur n°1 : répondre avant d'avoir fini de lire. Le dernier mot peut tout inverser.</p><div class="tip-example">"...sauf si le feu est vert." — sans cette fin, la réponse serait incorrecte.</div></div>
+        <div class="tip-card danger"><h4><i class="ti ti-x"></i> Confondre céder / stop</h4><p>"Céder le passage" ≠ s'arrêter obligatoirement. Tu peux passer si la voie est libre. Stop = arrêt complet, toujours.</p><div class="tip-example">"Panneau STOP → 3 secondes minimum roues immobiles. Même si la voie est vide."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-alert-circle"></i> Zones spéciales</h4><p>Zone 30, zone résidentielle, zone piétonne : règles spécifiques sur vitesse, priorité et stationnement.</p><div class="tip-example">"Zone résidentielle : piétons prioritaires partout, vitesse max 20 km/h."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-beer"></i> Alcool / drogues</h4><p>Taux légaux précis et invariables — mémorise-les. Réponses absolues dans ces questions.</p><div class="tip-example">"Taux légal : 0,22 mg/l en haleine ou 0,5 g/l dans le sang. Conducteurs novices : 0."</div></div>
+      </div>
+    </div>
+
+    <div id="theo-page-qr" class="tab-panel">
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:1.5rem;">Questions fréquentes à l'examen théorique belge avec réponses détaillées. Clique pour développer.</p>
+      <div class="qa-list">
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">À quelle distance d'un carrefour est-il interdit de stationner ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : 5 mètres.</strong> Il est interdit de stationner à moins de 5 m d'un carrefour ou d'un virage où la visibilité est insuffisante. Cela inclut également les trottoirs et les passages pour piétons.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Quel est le taux d'alcool maximum autorisé pour un conducteur novice ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : 0 g/l</strong> (tolérance zéro). Pour les conducteurs expérimentés : 0,5 g/l dans le sang ou 0,22 mg/l en haleine. En pratique, même un verre peut dépasser ce seuil selon le gabarit.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Quelle est la vitesse maximale autorisée sur autoroute en Belgique ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : 120 km/h.</strong> Sur route nationale hors agglomération : 90 km/h. En agglomération : 50 km/h sauf indication contraire. En zone 30 : 30 km/h. Zone résidentielle (woonerf) : 20 km/h.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Qui est prioritaire dans un rond-point en Belgique ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : les véhicules déjà dans le rond-point.</strong> Sauf panneau contraire (triangle "céder le passage" à l'intérieur), les véhicules engagés sont prioritaires sur ceux qui entrent. Attention : certains vieux rond-points ont encore la priorité de droite.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">À quelle distance d'un arrêt de bus ou tram est-il interdit de stationner ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : 15 mètres</strong> de part et d'autre de l'arrêt (signalisé par un panneau ou un marquage jaune). Le stationnement gênerait la montée/descente des passagers et la visibilité du conducteur de bus.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Que dois-tu faire si tu rencontres un feu orange fixe (non clignotant) ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : t'arrêter</strong> si tu peux le faire en toute sécurité. Si tu es trop proche pour freiner sans danger, tu peux continuer. Le feu orange n'autorise jamais à accélérer pour passer avant le rouge.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Quelle est la distance de sécurité minimum sur autoroute à 120 km/h ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : environ 2 secondes</strong> de temps de parcours, ce qui correspond à ~67 m à 120 km/h. Par temps de pluie : doubler (4 sec / ~133 m). La règle des 2 secondes est la référence officielle en Belgique.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Dois-tu céder le passage à un bus qui sort d'un arrêt ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : oui, en Belgique.</strong> Depuis 2015, tout conducteur doit céder le passage à un bus ou car de ligne signalant son intention de quitter un arrêt (clignotant gauche allumé). Cette règle ne s'applique pas aux taxis ou minibus privés.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Dans quelle situation peut-on dépasser par la droite ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : uniquement</strong> lorsque le véhicule de devant tourne à gauche (ou s'apprête à tourner) et que la chaussée le permet. En file sur voie multiple, si la file de droite avance plus vite, tu peux rester dans ta file sans que ce soit considéré comme un dépassement.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Que signifie une ligne blanche continue au milieu de la chaussée ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : interdiction absolue de franchissement</strong> et de dépassement. Tu ne peux pas traverser cette ligne, même pour dépasser un cycliste ou un véhicule lent. Une ligne discontinue autorise le franchissement si c'est sécurisé.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Quelle est la vitesse maximale en zone résidentielle (woonerf) ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : 20 km/h.</strong> Dans une zone résidentielle, les piétons et cyclistes sont prioritaires sur TOUTE la chaussée (pas uniquement aux passages). Le stationnement n'est autorisé que sur les emplacements marqués.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Quand utilise-t-on les feux de détresse (warning) ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse :</strong> en cas d'arrêt d'urgence sur la chaussée, de panne, pour signaler un danger soudain en tête de file, ou lorsqu'on est remorqué. Ils ne remplacent pas les clignotants lors d'une manœuvre normale.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Est-il obligatoire de porter la ceinture de sécurité sur tous les sièges ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : oui,</strong> pour tous les occupants d'un véhicule, sur tous les sièges équipés d'une ceinture. Le conducteur est responsable du port de la ceinture des enfants de moins de 16 ans.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Que doit-on faire en cas de crevaison à grande vitesse ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : tenir fermement le volant,</strong> lâcher doucement l'accélérateur (ne pas freiner brusquement), maintenir la trajectoire et ralentir progressivement avant de s'arrêter sur le côté droit de la chaussée ou sur la bande d'arrêt d'urgence.</div></div>
+        <div class="qa-item" onclick="toggleQA(this)"><div class="qa-q">Quelle distance minimale faut-il laisser lors d'un dépassement de cycliste ?<i class="ti ti-chevron-down"></i></div><div class="qa-a"><strong>Réponse : 1 mètre</strong> en agglomération, <strong>1,5 mètre</strong> hors agglomération. Si la chaussée ne le permet pas, il est préférable de rester derrière le cycliste et attendre une opportunité sécurisée pour dépasser.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ OVERLAY: PERCEPTION DES RISQUES ═══════════ -->
+<div class="overlay-page" id="page-perception">
+  <div class="overlay-header">
+    <h2><i class="ti ti-eye" style="margin-right:6px;color:var(--c-accent)"></i>Astuces — Test de perception des risques</h2>
+    <button class="overlay-close" onclick="closePage('page-perception')"><i class="ti ti-arrow-left"></i> Retour au site</button>
+  </div>
+  <div class="overlay-body">
+    <h1>Test de perception des risques</h1>
+    <p class="subtitle">Examen vidéo interactif · Cliquer sur les éléments dangereux · Timing crucial</p>
+
+    <div style="background:var(--c-accent-light);border:1.5px solid var(--c-accent);border-radius:var(--radius);padding:1.25rem;margin-bottom:2rem;">
+      <h3 style="color:#0C447C;font-size:1rem;font-weight:600;margin-bottom:0.5rem;display:flex;align-items:center;gap:8px;"><i class="ti ti-info-circle"></i> C'est quoi cet examen ?</h3>
+      <p style="font-size:14px;color:#185FA5;line-height:1.6;">Tu regardes des clips vidéo de conduite en temps réel. Dès qu'un danger potentiel apparaît à l'écran, tu dois <strong>cliquer dessus le plus tôt possible</strong>. Plus tu cliques tôt (mais correctement), plus ton score est élevé. Il y a des situations où tu ne dois PAS cliquer — un faux clic coûte des points.</p>
+    </div>
+
+    <h2 style="font-size:1.2rem;font-weight:700;color:var(--c-primary-dark);margin-bottom:1rem;">Sur quoi cliquer — et sur quoi NE PAS cliquer</h2>
+    <div class="tips-grid" style="margin-bottom:2rem;">
+      <div class="tip-card"><h4><i class="ti ti-check"></i> CLIQUER sur :</h4>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-muted);">
+          <li>✅ Piéton s'approchant d'un passage ou traversant</li>
+          <li>✅ Cycliste dans l'angle mort ou débordant sur la voie</li>
+          <li>✅ Véhicule qui freine brusquement devant</li>
+          <li>✅ Voiture qui sort d'une rue latérale sans s'arrêter</li>
+          <li>✅ Enfant qui court vers la chaussée</li>
+          <li>✅ Véhicule qui double en sens contraire</li>
+          <li>✅ Animal sur ou près de la route</li>
+          <li>✅ Porte de véhicule qui s'ouvre sur ta trajectoire</li>
+          <li>✅ Piéton entre deux voitures garées</li>
+          <li>✅ Motard qui apparaît dans l'angle mort</li>
+        </ul>
+      </div>
+      <div class="tip-card danger"><h4><i class="ti ti-x"></i> NE PAS cliquer sur :</h4>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-muted);">
+          <li>❌ Piéton sur le trottoir loin du passage (pas de danger immédiat)</li>
+          <li>❌ Voiture garée sans occupant visible</li>
+          <li>❌ Cycliste sur sa piste cyclable séparée</li>
+          <li>❌ Panneau de signalisation (pas un danger en soi)</li>
+          <li>❌ Décor ou bâtiment (mur, arbre, poteau)</li>
+          <li>❌ Voiture roulant normalement dans sa voie</li>
+          <li>❌ Feu rouge (c'est toi qui dois t'arrêter, ce n'est pas un danger à cliquer)</li>
+          <li>❌ Piéton sur le trottoir dos à la route</li>
+        </ul>
+      </div>
+      <div class="tip-card warn"><h4><i class="ti ti-alert-triangle"></i> SITUATIONS AMBIGUËS — clique si :</h4>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-muted);">
+          <li>⚠️ Piéton regarde la route (signe d'intention de traverser)</li>
+          <li>⚠️ Cycliste ralentit ou tourne la tête vers toi</li>
+          <li>⚠️ Voiture stationnée avec une porte déjà entrouverte</li>
+          <li>⚠️ Enfant + adulte sur le trottoir, l'enfant accélère le pas</li>
+          <li>⚠️ Voiture dans une rue latérale qui avance lentement</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 style="font-size:1.2rem;font-weight:700;color:var(--c-primary-dark);margin-bottom:1rem;">Stratégie de clic — le timing</h2>
+    <div class="tips-grid" style="margin-bottom:2rem;">
+      <div class="tip-card blue"><h4><i class="ti ti-clock"></i> Clique TÔT mais JUSTEMENT</h4><p>Le score dépend de la précocité de ton clic sur le bon élément. Dès que tu identifies un risque potentiel, clique. Attendre de "voir" le danger pleinement coûte des points.</p><div class="tip-example">"Voiture qui s'approche d'un stop sans ralentir visible → clique dès que tu la vois ralentir insuffisamment."</div></div>
+      <div class="tip-card"><h4><i class="ti ti-target"></i> Clique sur l'élément le plus dangereux</h4><p>S'il y a plusieurs éléments suspects, identifie lequel représente le danger LE PLUS immédiat et clique dessus en premier.</p><div class="tip-example">"Cycliste À DROITE + piéton loin à gauche → clique le cycliste (plus proche, plus immédiat)."</div></div>
+      <div class="tip-card warn"><h4><i class="ti ti-ban"></i> Ne spamme pas</h4><p>Cliquer partout au hasard est pénalisé. Un faux clic enlève des points. Vise précisément l'élément dangereux identifié.</p><div class="tip-example">"Chaque clic incorrect = pénalité. Vaut mieux 1 bon clic tardif que 3 mauvais clics rapides."</div></div>
+      <div class="tip-card blue"><h4><i class="ti ti-eye-check"></i> Analyse la scène entière</h4><p>Les 2 premières secondes d'un clip donnent le contexte : nuit, pluie, intersection, école, zone résidentielle. Adapte ta vigilance.</p><div class="tip-example">"Début de clip : zone scolaire → anticipe enfants, cyclistes, traversées inattendues."</div></div>
+    </div>
+
+    <h2 style="font-size:1.2rem;font-weight:700;color:var(--c-primary-dark);margin-bottom:1rem;">Scénarios types à l'examen</h2>
+    <div class="accordion">
+      <div class="acc-item" onclick="toggleAcc(this)"><div class="acc-header"><span>🌧️ Conduite sous la pluie</span><i class="ti ti-chevron-down"></i></div><div class="acc-body"><p style="font-size:14px;color:var(--text-muted);line-height:1.6;">Dans les clips sous la pluie : surveille les zones glissantes (carrefours, marquages au sol), les piétons avec parapluie (visibilité réduite des deux côtés), les véhicules qui ralentissent brusquement. <strong>Clique sur :</strong> piéton sous parapluie s'approchant de la chaussée, voiture qui freine sur chaussée mouillée, aquaplaning visible (trajectoire instable d'un véhicule).</p></div></div>
+      <div class="acc-item" onclick="toggleAcc(this)"><div class="acc-header"><span>🌙 Conduite de nuit</span><i class="ti ti-chevron-down"></i></div><div class="acc-body"><p style="font-size:14px;color:var(--text-muted);line-height:1.6;">La nuit, les dangers sont moins visibles mais PLUS présents. <strong>Clique sur :</strong> silhouette de piéton sombre sur la route, cycliste sans éclairage ou avec éclairage faible, animal dont les yeux réfléchissent la lumière, voiture sans feux allumée. <strong>Ne clique pas sur</strong> les reflets normaux sur la chaussée mouillée.</p></div></div>
+      <div class="acc-item" onclick="toggleAcc(this)"><div class="acc-header"><span>🏫 Zone scolaire / résidentielle</span><i class="ti ti-chevron-down"></i></div><div class="acc-body"><p style="font-size:14px;color:var(--text-muted);line-height:1.6;">Contexte de risque élevé. <strong>Clique sur :</strong> enfant qui court, groupe d'enfants qui se disperse, enfant à vélo sans casque qui zigzague, adulte avec poussette qui s'apprête à traverser, ballon qui roule sur la chaussée (enfant qui suit). <strong>Sois ultra-rapide</strong> dans ces clips — les examinateurs attendent une réaction anticipative.</p></div></div>
+      <div class="acc-item" onclick="toggleAcc(this)"><div class="acc-header"><span>🔄 Rond-point et intersections</span><i class="ti ti-chevron-down"></i></div><div class="acc-body"><p style="font-size:14px;color:var(--text-muted);line-height:1.6;"><strong>Clique sur :</strong> véhicule qui arrive à l'entrée du rond-point sans céder le passage, voiture qui insère sans regarder, camion qui déborde sur ta voie dans le rond-point, cycliste pris en sandwich entre deux voitures. <strong>Ne clique pas sur</strong> les véhicules déjà engagés normalement dans leur voie.</p></div></div>
+      <div class="acc-item" onclick="toggleAcc(this)"><div class="acc-header"><span>🚗 Dépassement et changement de voie</span><i class="ti ti-chevron-down"></i></div><div class="acc-body"><p style="font-size:14px;color:var(--text-muted);line-height:1.6;"><strong>Clique sur :</strong> voiture qui se rabat trop tôt après dépassement (elle est encore sur ta voie), véhicule qui double en côte avec visibilité insuffisante, voiture qui change de voie sans clignotant et en direction de toi. <strong>Moment de clic :</strong> dès que le véhicule commence à mordre ta voie, pas quand il y est pleinement.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ OVERLAY: EXAMEN PRATIQUE ═══════════ -->
+<div class="overlay-page" id="page-pratique">
+  <div class="overlay-header">
+    <h2><i class="ti ti-car" style="margin-right:6px;color:var(--c-primary)"></i>Astuces — Examen pratique</h2>
+    <button class="overlay-close" onclick="closePage('page-pratique')"><i class="ti ti-arrow-left"></i> Retour au site</button>
+  </div>
+  <div class="overlay-body">
+    <h1>Réussir l'examen pratique</h1>
+    <p class="subtitle">~35–45 minutes · Manœuvres + conduite en ville + voie rapide</p>
+
+    <h2 style="font-size:1.1rem;font-weight:700;color:var(--c-primary-dark);margin-bottom:1rem;">Les épreuves de l'examen pratique</h2>
+    <div class="epreuve-grid" id="ep-grid">
+      <div class="ep-card active" onclick="showEpreuve('ep-manoeuvres',this)"><i class="ti ti-parking"></i><h3>Manœuvres</h3><p>Créneau, bataille, demi-tour, marche arrière</p></div>
+      <div class="ep-card" onclick="showEpreuve('ep-ville',this)"><i class="ti ti-building"></i><h3>Conduite en ville</h3><p>Priorités, feux, zones 30, transports</p></div>
+      <div class="ep-card" onclick="showEpreuve('ep-autoroute',this)"><i class="ti ti-road"></i><h3>Voie rapide</h3><p>Insertion, dépassement, sortie</p></div>
+      <div class="ep-card" onclick="showEpreuve('ep-visuels',this)"><i class="ti ti-eye-check"></i><h3>Contrôles visuels</h3><p>Rétros, angles morts, séquences</p></div>
+      <div class="ep-card" onclick="showEpreuve('ep-stress',this)"><i class="ti ti-heart-rate"></i><h3>Gestion du stress</h3><p>Avant, pendant, après une erreur</p></div>
+      <div class="ep-card" onclick="showEpreuve('ep-fautes',this)"><i class="ti ti-alert-triangle"></i><h3>Fautes éliminatoires</h3><p>Ce qui entraîne un échec immédiat</p></div>
+    </div>
+
+    <div id="ep-manoeuvres" class="tab-panel active">
+      <div class="tips-grid">
+        <div class="tip-card"><h4><i class="ti ti-parking"></i> Créneau (stationnement en créneau)</h4><p>Positionne-toi parallèle au véhicule de devant à ~1m. Braque complètement, recule, redresse. Contrôles visuels à chaque étape sans exception.</p><div class="tip-example">"Rétro gauche → rétro droit → par-dessus épaule → avance cm par cm."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-parking-circle"></i> Stationnement en bataille</h4><p>Repère-toi avec les lignes au sol. Distance latérale : 1 porte de voiture de chaque côté. Centré entre les lignes (visible dans les deux rétros).</p><div class="tip-example">"Tu vois les lignes dans les deux rétros = tu es centré."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-refresh"></i> Demi-tour</h4><p>Avant d'agir : rétro gauche, angle mort, clignotant gauche. Braquage maximum, vitesse minimum. Re-vérification des angles morts en fin de manœuvre.</p><div class="tip-example">"Ne commence jamais un demi-tour sans regarder par-dessus l'épaule gauche."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-arrow-back-up"></i> Marche arrière</h4><p>Regarde principalement par la lunette arrière. Mains sur le volant. Allure d'un piéton qui marche lentement. Surveille les rétros pour les obstacles latéraux.</p><div class="tip-example">"Vitesse de marche arrière = allure d'un piéton qui marche doucement."</div></div>
+      </div>
+    </div>
+
+    <div id="ep-ville" class="tab-panel">
+      <div class="tips-grid">
+        <div class="tip-card"><h4><i class="ti ti-eye"></i> Regarder loin devant</h4><p>Garde le regard à 12–15 secondes de distance. En ville à 50 km/h = ~150–200 m. Ça te permet d'anticiper et d'être plus fluide.</p><div class="tip-example">"Plus tu regardes loin, moins tu freines brutalement. L'examinateur le remarque."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-route-square"></i> Rond-points</h4><p>Vitesse stable et réduite en entrée. Regarde à gauche. Engage si la voie est libre. Clignotant droit uniquement quand tu vois ta sortie.</p><div class="tip-example">"Dans le rond-point : cligno droit UNIQUEMENT quand tu aperçois ta sortie — pas avant."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-school"></i> Zones 30 et écoles</h4><p>30 km/h max, distance renforcée, vigilance enfants. Ralentis AVANT même d'apercevoir les abords.</p><div class="tip-example">"Zone scolaire : ralentis à 30, anticipe les traversées, ne dépasse jamais dans ces zones."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-road-off"></i> Pistes cyclables</h4><p>Avant de tourner à droite : clignotant → rétro → angle mort droit → vérification piste cyclable. Le cycliste sur sa piste est toujours prioritaire.</p><div class="tip-example">"Tourner à droite = rétro, angle mort droit, puis surveiller la piste avant de tourner."</div></div>
+      </div>
+    </div>
+
+    <div id="ep-autoroute" class="tab-panel">
+      <div class="tips-grid">
+        <div class="tip-card blue"><h4><i class="ti ti-arrow-merge"></i> Insertion sur voie rapide</h4><p>Sur la bretelle d'accès, atteins la vitesse de la circulation. Clignotant, rétro, angle mort gauche, puis insère-toi dans un créneau suffisant. Ne force jamais.</p><div class="tip-example">"Accélère sur la bretelle jusqu'à ~110 km/h pour t'insérer sans perturber la circulation."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-arrows-left-right"></i> Dépassement autoroute</h4><p>Rétro gauche → angle mort → clignotant → dépasse → rétro droit → angle mort droit → rabats-toi → clignotant droit éteint. Séquence complète obligatoire.</p><div class="tip-example">"Rabats-toi seulement quand tu vois les phares du dépassé dans ton rétro intérieur."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-exit-right"></i> Sortie d'autoroute</h4><p>Clignotant droit bien à l'avance. Ne freine pas sur la voie principale — ralentis sur la bretelle de sortie uniquement.</p><div class="tip-example">"Clignotant 300 m avant la sortie, reste en voie droite, ralentis APRÈS la sortie."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-speed" ></i> Distances à 120 km/h</h4><p>Distance de sécurité : minimum 2 secondes = ~67 m. Sous la pluie : 4 secondes = ~133 m. Garde une vigilance maximale sur les multi-files.</p><div class="tip-example">"Règle simple : garde au moins 2 poteaux de distance par rapport au véhicule devant."</div></div>
+      </div>
+    </div>
+
+    <div id="ep-visuels" class="tab-panel">
+      <div class="tips-grid">
+        <div class="tip-card"><h4><i class="ti ti-eye-check"></i> Rétros toutes les 5–8 secondes</h4><p>En conduite normale, jette un œil aux rétros régulièrement. L'examinateur observe les mouvements physiques de ta tête.</p><div class="tip-example">"Toutes les 5–8 secondes : rétro intérieur + rétro extérieur + regard loin devant."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-arrows-left-right"></i> Séquence obligatoire</h4><p>Avant CHAQUE changement de direction ou de voie : Rétro → Angle mort → Clignotant → Action. Dans cet ordre, sans exception.</p><div class="tip-example">"Tourne à droite : Rétro D → Épaule D → Cligno D → Tourne. Mémorise cette séquence."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-angle"></i> Angles morts</h4><p>Tourne physiquement la tête. Le rétro, même parfait, ne remplace pas le regard épaule. Fais-le systématiquement avant chaque dépassement.</p><div class="tip-example">"L'examinateur regarde si ta tête bouge vraiment. Un regard de 2 cm ne compte pas."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-list-check"></i> Démarrage du véhicule</h4><p>Au départ : ceinture → siège ajusté → rétros vérifiés → point mort → démarrage → clignotant → angle mort → départ. Montre que tu es méthodique.</p><div class="tip-example">"Un départ structuré montre à l'examinateur que tu es organisé et sécurisé dès le début."</div></div>
+      </div>
+    </div>
+
+    <div id="ep-stress" class="tab-panel">
+      <div class="tips-grid">
+        <div class="tip-card blue"><h4><i class="ti ti-heart-rate"></i> Respiration avant de partir</h4><p>3 respirations profondes avant de démarrer. Inspire 4 sec, retiens 4 sec, expire 6 sec. Ça réduit réellement le cortisol.</p><div class="tip-example">"Fais-le dans la voiture avant que l'examinateur monte. C'est ton moment."</div></div>
+        <div class="tip-card"><h4><i class="ti ti-user-check"></i> Communiquer avec l'examinateur</h4><p>Dis à voix haute ce que tu observes si tu hésites : "Je laisse passer ce cycliste avant de tourner." Ça prouve ton analyse de la situation.</p><div class="tip-example">"Verbaliser = montrer que tu penses à la sécurité. L'examinateur note ça positivement."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-alert-triangle"></i> Après une erreur</h4><p>Une erreur isolée n'est pas éliminatoire. Continue calmement. Paniquer après une erreur provoque la deuxième erreur.</p><div class="tip-example">"Rates un clignotant → ne te juge pas → reprends la séquence normale → avance."</div></div>
+        <div class="tip-card blue"><h4><i class="ti ti-moon"></i> La veille de l'examen</h4><p>Pas de révision intensive. Dors 7–8 heures. Mange correctement. Une balade calme vaut mieux que relire le code à minuit.</p><div class="tip-example">"Ton cerveau consolide pendant le sommeil. La préparation est faite — repose-toi."</div></div>
+      </div>
+    </div>
+
+    <div id="ep-fautes" class="tab-panel">
+      <div class="tips-grid">
+        <div class="tip-card danger"><h4><i class="ti ti-x"></i> Griller un feu rouge</h4><p>Éliminatoire immédiat et sans appel. Feu orange → si tu peux t'arrêter sans danger → stop. Jamais accélérer pour passer.</p><div class="tip-example">"Orange = stop si possible. Si tu es trop engagé pour t'arrêter proprement → passe — mais prudemment."</div></div>
+        <div class="tip-card danger"><h4><i class="ti ti-x"></i> Ignorer un panneau STOP</h4><p>Stop = arrêt complet obligatoire, roues immobiles, pied sur le frein. 3 secondes minimum. Même voie complètement libre.</p><div class="tip-example">"STOP : roues immobiles + regarder gauche + droite + encore gauche + partir. Pas de raccourci."</div></div>
+        <div class="tip-card danger"><h4><i class="ti ti-x"></i> Mise en danger d'un usager</h4><p>Tout comportement forçant un autre usager à freiner brutalement ou s'écarter = éliminatoire immédiat.</p><div class="tip-example">"Cycliste qui freine à cause de toi = éliminatoire. Anticipe toujours et cède la priorité."</div></div>
+        <div class="tip-card danger"><h4><i class="ti ti-x"></i> Refus d'obtempérer</h4><p>Ne pas suivre une instruction claire de l'examinateur = éliminatoire. Si tu ne comprends pas, demande poliment de répéter.</p><div class="tip-example">"Si l'examinateur dit 'tournez à droite' et que tu tournes à gauche → éliminatoire."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-alert-circle"></i> Fautes graves (non éliminatoires)</h4><p>Oublier le clignotant, rater un angle mort, mauvais positionnement : points négatifs accumulables. 3–4 fautes graves = échec possible.</p><div class="tip-example">"Vise zéro faute grave. Chaque oubli de séquence visuelle est compté."</div></div>
+        <div class="tip-card warn"><h4><i class="ti ti-alert-circle"></i> Vitesse inadaptée</h4><p>Trop lent en dehors des manœuvres = faute (gêne la circulation). Trop rapide = faute de sécurité. Adapte ta vitesse au contexte.</p><div class="tip-example">"30 km/h sur une route à 50 sans raison valable = faute de fluidité. Adapte-toi."</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN SITE ═══════════ -->
 <nav id="top-nav">
   <div class="nav-inner">
     <div class="nav-logo"><i class="ti ti-steering-wheel" aria-hidden="true"></i> PermisGuide BE</div>
-    <div class="nav-links">
-      <a onclick="scrollTo('section-parcours')" class="active">Parcours</a>
-      <a onclick="scrollTo('section-theorique')">Théorique</a>
-      <a onclick="scrollTo('section-pratique')">Pratique</a>
-      <a onclick="scrollTo('section-documents')">Documents</a>
-      <a onclick="scrollTo('section-regions')">Régions</a>
+    <div class="nav-links" id="nav-links">
+      <a onclick="scrollToSection('section-parcours')"><span class="nav-bg"></span><span class="nav-border"></span><span class="nav-label">Parcours</span></a>
+      <a onclick="scrollToSection('section-documents')"><span class="nav-bg"></span><span class="nav-border"></span><span class="nav-label">Documents</span></a>
+      <a onclick="scrollToSection('section-roadbook')"><span class="nav-bg"></span><span class="nav-border"></span><span class="nav-label">Roadbook</span></a>
+      <a onclick="scrollToSection('section-checklist')"><span class="nav-bg"></span><span class="nav-border"></span><span class="nav-label">Checklist</span></a>
+      <a onclick="scrollToSection('section-regions')"><span class="nav-bg"></span><span class="nav-border"></span><span class="nav-label">Régions</span></a>
     </div>
-    <button class="hamburger" onclick="toggleMenu()" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span class="ham-line"></span><span class="ham-line"></span><span class="ham-line"></span>
+    </button>
   </div>
   <div class="mobile-nav" id="mobile-nav">
-    <a onclick="scrollTo('section-parcours');toggleMenu()">Parcours</a>
-    <a onclick="scrollTo('section-theorique');toggleMenu()">Théorique</a>
-    <a onclick="scrollTo('section-pratique');toggleMenu()">Pratique</a>
-    <a onclick="scrollTo('section-documents');toggleMenu()">Documents</a>
-    <a onclick="scrollTo('section-regions');toggleMenu()">Régions</a>
+    <a onclick="scrollToSection('section-parcours');toggleMenu()">Parcours</a>
+    <a onclick="scrollToSection('section-documents');toggleMenu()">Documents</a>
+    <a onclick="scrollToSection('section-roadbook');toggleMenu()">Roadbook</a>
+    <a onclick="scrollToSection('section-checklist');toggleMenu()">Checklist</a>
+    <a onclick="scrollToSection('section-regions');toggleMenu()">Régions</a>
   </div>
 </nav>
 
@@ -211,23 +503,23 @@
   <div class="section-inner">
     <div class="section-header">
       <h2>Le parcours complet</h2>
-      <p>Clique sur chaque étape pour voir les détails, documents et astuces.</p>
+      <p>Clique sur chaque étape pour voir les détails. Les boutons <strong>Astuces</strong> ouvrent le guide complet.</p>
     </div>
     <div class="timeline">
 
       <div class="tl-item" onclick="toggleTL(this)">
         <div class="tl-dot"><i class="ti ti-id-badge" aria-hidden="true"></i></div>
         <div class="tl-content">
-          <h3>Étape 1 — Inscription à l'auto-école ou en filière libre</h3>
+          <h3>Étape 1 — Inscription (auto-école ou filière libre)</h3>
           <div class="tl-meta"><i class="ti ti-clock" style="font-size:13px"></i> Dès 17 ans</div>
           <p>Choix de la filière, inscription, documents à rassembler.</p>
           <div class="tl-body">
             <ul>
-              <li><i class="ti ti-check"></i><span>Choisir entre <strong>auto-école agréée</strong> ou <strong>filière libre</strong> (avec guide privé)</span></li>
-              <li><i class="ti ti-check"></i><span>La filière libre exige un accompagnateur expérimenté (min. 8 ans de permis)</span></li>
-              <li><i class="ti ti-check"></i><span>En Wallonie et Bruxelles : inscription via le GOCA ou un centre agréé</span></li>
-              <li><i class="ti ti-check"></i><span>En Flandre : via de Lijn / erkend rijschool</span></li>
-              <li><i class="ti ti-alert-triangle" style="color:var(--c-warn)"></i><span>Astuce : compare les tarifs — auto-école : 1 500–3 000 €, filière libre : 600–1 200 €</span></li>
+              <li><i class="ti ti-check"></i><span>Choisir entre auto-école agréée ou filière libre (avec guide privé)</span></li>
+              <li><i class="ti ti-check"></i><span>La filière libre exige un accompagnateur (min. 8 ans de permis)</span></li>
+              <li><i class="ti ti-check"></i><span>En Wallonie/Bruxelles : inscription via GOCA ou centre agréé SPW</span></li>
+              <li><i class="ti ti-check"></i><span>En Flandre : via erkend rijschool ou VEC</span></li>
+              <li><i class="ti ti-alert-triangle" style="color:var(--c-warn)"></i><span>Coût : auto-école 1 500–3 000 €, filière libre 600–1 200 €</span></li>
             </ul>
           </div>
         </div>
@@ -236,18 +528,41 @@
       <div class="tl-item" onclick="toggleTL(this)">
         <div class="tl-dot"><i class="ti ti-certificate" aria-hidden="true"></i></div>
         <div class="tl-content">
-          <h3>Étape 2 — Examen théorique (GOCA / VEC)</h3>
-          <div class="tl-meta"><i class="ti ti-clock" style="font-size:13px"></i> Dès 17 ans</div>
-          <p>50 questions, 41 réponses correctes minimum. Questions images + vidéos.</p>
+          <h3>Étape 2 — Examen théorique</h3>
+          <div class="tl-meta"><i class="ti ti-clock" style="font-size:13px"></i> Dès 17 ans · GOCA / VEC</div>
+          <p>50 questions, 41 réponses correctes minimum. Questions images + vidéos incluses.</p>
           <div class="tl-body">
             <ul>
               <li><i class="ti ti-check"></i><span>50 questions dont ~15 sur images ou scènes vidéo</span></li>
               <li><i class="ti ti-check"></i><span>Durée : 50 minutes — gère ton temps (1 min/question max)</span></li>
               <li><i class="ti ti-check"></i><span>Score de passage : 41/50 (82%)</span></li>
               <li><i class="ti ti-check"></i><span>3 tentatives possibles, ensuite délai supplémentaire</span></li>
-              <li><i class="ti ti-bulb" style="color:var(--c-accent)"></i><span>Astuce : entraîne-toi sur VRIDEtest.be ou Theorie-online.be — minimum 500 questions</span></li>
-              <li><i class="ti ti-bulb" style="color:var(--c-accent)"></i><span>Lis chaque question jusqu'au dernier mot avant de répondre</span></li>
+              <li><i class="ti ti-bulb" style="color:var(--c-accent)"></i><span>Entraîne-toi sur VRIDEtest.be ou Theorie-online.be — minimum 500 questions</span></li>
             </ul>
+            <div class="tl-actions">
+              <button class="btn-astuce" onclick="event.stopPropagation();openPage('page-theorique')"><i class="ti ti-bulb"></i> Astuces théorique</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-item" onclick="toggleTL(this)">
+        <div class="tl-dot"><i class="ti ti-eye" aria-hidden="true"></i></div>
+        <div class="tl-content">
+          <h3>Étape 3 — Test de perception des risques</h3>
+          <div class="tl-meta"><i class="ti ti-clock" style="font-size:13px"></i> Après le théorique · Examen vidéo interactif</div>
+          <p>Clips vidéo de conduite — cliquer sur les dangers potentiels au bon moment.</p>
+          <div class="tl-body">
+            <ul>
+              <li><i class="ti ti-check"></i><span>Clips vidéo en temps réel : tu cliques sur les éléments dangereux</span></li>
+              <li><i class="ti ti-check"></i><span>Plus tu cliques tôt (et correctement), plus ton score est élevé</span></li>
+              <li><i class="ti ti-check"></i><span>Un faux clic = pénalité — ne spamme pas</span></li>
+              <li><i class="ti ti-check"></i><span>Compétence évaluée : anticipation et lecture de la route</span></li>
+              <li><i class="ti ti-bulb" style="color:var(--c-accent)"></i><span>S'entraîner sur des vidéos de conduite commentée (YouTube, GOCA)</span></li>
+            </ul>
+            <div class="tl-actions">
+              <button class="btn-astuce blue" onclick="event.stopPropagation();openPage('page-perception')"><i class="ti ti-eye"></i> Astuces perception</button>
+            </div>
           </div>
         </div>
       </div>
@@ -255,15 +570,15 @@
       <div class="tl-item" onclick="toggleTL(this)">
         <div class="tl-dot"><i class="ti ti-car" aria-hidden="true"></i></div>
         <div class="tl-content">
-          <h3>Étape 3 — Conduite accompagnée ou heures de formation</h3>
+          <h3>Étape 4 — Formation à la conduite</h3>
           <div class="tl-meta"><i class="ti ti-clock" style="font-size:13px"></i> Après le théorique</div>
-          <p>Minimum 20h de conduite (auto-école) ou 2 ans de conduite accompagnée.</p>
+          <p>Minimum 20h (auto-école) ou 2 ans de conduite accompagnée (filière libre).</p>
           <div class="tl-body">
             <ul>
-              <li><i class="ti ti-check"></i><span><strong>Auto-école</strong> : 20h minimum dont conduite en ville, nuit, voie rapide</span></li>
-              <li><i class="ti ti-check"></i><span><strong>Filière libre</strong> : 2 ans de conduite accompagnée avec un guide agréé</span></li>
-              <li><i class="ti ti-check"></i><span><strong>Filière 18 mois</strong> : 6 mois de conduite + parrainage optionnel</span></li>
-              <li><i class="ti ti-alert-triangle" style="color:var(--c-warn)"></i><span>Variation entre régions : vérifie les exigences locales</span></li>
+              <li><i class="ti ti-check"></i><span>Auto-école : 20h minimum (ville, nuit, voie rapide obligatoires)</span></li>
+              <li><i class="ti ti-check"></i><span>Filière libre : 2 ans de conduite accompagnée avec guide agréé</span></li>
+              <li><i class="ti ti-check"></i><span>Filière 18 mois : 6 mois de conduite + parrainage optionnel</span></li>
+              <li><i class="ti ti-alert-triangle" style="color:var(--c-warn)"></i><span>Variation importante selon la région — vérifie les exigences locales</span></li>
             </ul>
           </div>
         </div>
@@ -272,16 +587,19 @@
       <div class="tl-item" onclick="toggleTL(this)">
         <div class="tl-dot"><i class="ti ti-road" aria-hidden="true"></i></div>
         <div class="tl-content">
-          <h3>Étape 4 — Examen pratique (manœuvres + route)</h3>
-          <div class="tl-meta"><i class="ti ti-clock" style="font-size:13px"></i> Après la formation</div>
-          <p>~35 min de conduite en ville + évaluation des manœuvres.</p>
+          <h3>Étape 5 — Examen pratique</h3>
+          <div class="tl-meta"><i class="ti ti-clock" style="font-size:13px"></i> Après la formation · ~35–45 min</div>
+          <p>Manœuvres + conduite en ville + voie rapide avec un examinateur.</p>
           <div class="tl-body">
             <ul>
-              <li><i class="ti ti-check"></i><span>Durée totale : 35–45 minutes avec l'examinateur</span></li>
-              <li><i class="ti ti-check"></i><span>Partie manœuvres : stationnement, demi-tour, marche arrière</span></li>
-              <li><i class="ti ti-check"></i><span>Partie route : conduite en milieu urbain, priorités, rond-points, voies rapides</span></li>
-              <li><i class="ti ti-bulb" style="color:var(--c-accent)"></i><span>Une erreur n'est pas éliminatoire — reste calme et continue</span></li>
+              <li><i class="ti ti-check"></i><span>Manœuvres : stationnement créneau, bataille, demi-tour, marche arrière</span></li>
+              <li><i class="ti ti-check"></i><span>Conduite : milieu urbain, priorités, rond-points, voie rapide</span></li>
+              <li><i class="ti ti-check"></i><span>Évaluation : sécurité, anticipation, fluidité, contrôles visuels</span></li>
+              <li><i class="ti ti-bulb" style="color:var(--c-accent)"></i><span>Une erreur isolée n'est pas éliminatoire — reste calme et continue</span></li>
             </ul>
+            <div class="tl-actions">
+              <button class="btn-astuce" onclick="event.stopPropagation();openPage('page-pratique')"><i class="ti ti-car"></i> Astuces pratique</button>
+            </div>
           </div>
         </div>
       </div>
@@ -289,15 +607,15 @@
       <div class="tl-item" onclick="toggleTL(this)">
         <div class="tl-dot"><i class="ti ti-trophy" aria-hidden="true"></i></div>
         <div class="tl-content">
-          <h3>Étape 5 — Obtention du permis</h3>
-          <div class="tl-meta"><i class="ti ti-clock" style="font-size:13px"></i> Après réussite</div>
-          <p>Permis provisoire puis définitif, période probatoire de 2 ans.</p>
+          <h3>Étape 6 — Obtention du permis</h3>
+          <div class="tl-meta"><i class="ti ti-clock" style="font-size:13px"></i> Après réussite de l'examen pratique</div>
+          <p>Permis définitif + période probatoire de 24 mois.</p>
           <div class="tl-body">
             <ul>
-              <li><i class="ti ti-check"></i><span>Permis provisoire valable pendant la formation (filière libre)</span></li>
-              <li><i class="ti ti-check"></i><span>Après réussite : permis définitif délivré par la commune</span></li>
-              <li><i class="ti ti-check"></i><span>Période probatoire de 24 mois : tolérance zéro alcool, moins de points</span></li>
-              <li><i class="ti ti-check"></i><span>Frais administratifs : ~25 € pour la délivrance</span></li>
+              <li><i class="ti ti-check"></i><span>Permis définitif délivré par la commune (~25 €)</span></li>
+              <li><i class="ti ti-check"></i><span>Période probatoire 24 mois : tolérance zéro alcool</span></li>
+              <li><i class="ti ti-check"></i><span>Moins de points disponibles pendant la probatoire</span></li>
+              <li><i class="ti ti-check"></i><span>Apporter carte d'identité + photo d'identité + résultat d'examen</span></li>
             </ul>
           </div>
         </div>
@@ -307,356 +625,7 @@
   </div>
 </section>
 
-<!-- EXAMEN THÉORIQUE -->
-<section id="section-theorique" class="section-alt">
-  <div class="section-inner">
-    <div class="section-header">
-      <h2>Réussir l'examen théorique</h2>
-      <p>Astuces concrètes, intégrées par catégorie. Clique sur les onglets.</p>
-    </div>
-
-    <div class="tabs" id="tabs-theo">
-      <button class="tab-btn active" onclick="switchTab('theo','questions-pieges')">Questions pièges</button>
-      <button class="tab-btn" onclick="switchTab('theo','questions-images')">Questions images</button>
-      <button class="tab-btn" onclick="switchTab('theo','priorites')">Priorités</button>
-      <button class="tab-btn" onclick="switchTab('theo','meteo')">Météo & conditions</button>
-      <button class="tab-btn" onclick="switchTab('theo','distances')">Distances</button>
-      <button class="tab-btn" onclick="switchTab('theo','erreurs')">Erreurs classiques</button>
-      <button class="tab-btn" onclick="switchTab('theo','entrainement')">S'entraîner</button>
-    </div>
-
-    <div id="theo-questions-pieges" class="tab-panel active">
-      <div class="tips-grid">
-        <div class="tip-card warn">
-          <h4><i class="ti ti-alert-triangle"></i> Lis TOUT avant de répondre</h4>
-          <p>Les mots "toujours", "jamais", "sauf si", "uniquement" changent tout le sens. Ralentis sur ces formulations.</p>
-          <div class="tip-example">"Tu dois toujours céder le passage à droite" → vérifie s'il y a un panneau ou feu qui modifie cette règle.</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-shield-check"></i> Si tu hésites, maximise la sécurité</h4>
-          <p>En cas de doute entre deux réponses, choisis systématiquement celle qui assure le plus grand niveau de sécurité.</p>
-          <div class="tip-example">"Si tu hésites entre maintenir ta vitesse et ralentir, ralentis."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-eye"></i> Questions avec piétons proches</h4>
-          <p>Si un piéton est proche d'un passage pour piétons, même s'il n'est pas encore sur la chaussée, considère qu'il va traverser.</p>
-          <div class="tip-example">"Piéton sur le trottoir à 2m du passage → ralentis et prépare-toi à t'arrêter."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-bike"></i> Cyclistes et angles morts</h4>
-          <p>En présence d'un cycliste : vérifie systématiquement la piste cyclable, l'angle mort et signale avant de tourner.</p>
-          <div class="tip-example">"Avant de tourner à droite, vérifie toujours si une piste cyclable est présente à droite."</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-ambulance"></i> Véhicules prioritaires</h4>
-          <p>Ambulances, pompiers, police avec gyrophare = tu t'écartes et tu cèdes le passage TOUJOURS, même si tu as la priorité.</p>
-          <div class="tip-example">"Sirène audible → dégager à droite et s'arrêter si nécessaire."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-clock"></i> Questions chronométrées</h4>
-          <p>Ne reste pas bloqué sur une question. Après 60 secondes sans réponse → passe et reviens si le temps le permet.</p>
-          <div class="tip-example">"Questions difficiles : marque ta réponse probable, passe à la suivante."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="theo-questions-images" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card">
-          <h4><i class="ti ti-scan"></i> Analyse en 3 zones</h4>
-          <p>Divise l'image en trois zones : premier plan (immédiat), milieu (10–30m) et fond (signalisation, panneaux). Balaie rapidement.</p>
-          <div class="tip-example">"Premier plan : piéton ? Cycliste ? Milieu : véhicule prioritaire ? Fond : panneau stop ?"</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-sign-right"></i> Cherche les panneaux en fond</h4>
-          <p>Les pièges visuels cachent souvent un panneau stop, céder le passage ou une zone 30 en arrière-plan. Scanne le fond.</p>
-          <div class="tip-example">"Intersection apparemment libre → panneau STOP masqué par un arbre en fond."</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-line-dashed"></i> Marquages au sol</h4>
-          <p>Les lignes discontinues, continues, passages piétons au sol donnent des indices sur la priorité à accorder.</p>
-          <div class="tip-example">"Ligne blanche continue → interdiction de dépassement ou de franchissement."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-video"></i> Questions vidéo</h4>
-          <p>Pour les scènes vidéo : regarde l'ensemble de la scène avant de répondre. Les indices arrivent souvent en fin de clip.</p>
-          <div class="tip-example">"Piéton qui accélère le pas vers le passage à 3 secondes de la fin = il va traverser."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="theo-priorites" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card">
-          <h4><i class="ti ti-arrow-merge"></i> Règle de droite</h4>
-          <p>Par défaut en Belgique : priorité de droite. Mais un panneau, un feu ou une signalisation peut y déroger — vérifie toujours.</p>
-          <div class="tip-example">"Pas de panneau → priorité à droite. Panneau prioritaire → tu passes. Panneau cédez → tu attends."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-route-square"></i> Rond-points</h4>
-          <p>Dans un rond-point en Belgique : priorité aux véhicules DANS le rond-point (sauf indication contraire). C'est l'inverse de la règle de droite.</p>
-          <div class="tip-example">"À l'entrée du rond-point → tu cèdes le passage aux véhicules déjà engagés."</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-train"></i> Passages à niveau</h4>
-          <p>Toujours prioritaire sur la circulation routière. Feu orange clignotant = s'arrêter même si la voie semble libre.</p>
-          <div class="tip-example">"Sonnerie + barrière = stop absolu. Barrière absente mais signal actif = stop quand même."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-bus"></i> Bus et trams</h4>
-          <p>Le tram est prioritaire en circulation. Le bus qui signale sa sortie d'arrêt : tu lui cèdes le passage en Belgique.</p>
-          <div class="tip-example">"Bus avec clignotant gauche allumé à un arrêt = tu dois lui laisser le passage."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="theo-meteo" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card blue">
-          <h4><i class="ti ti-cloud-rain"></i> Pluie — règles clés</h4>
-          <p>Sous la pluie : augmente TOUJOURS la distance de sécurité (minimum x2), active les essuie-glaces et les feux de croisement.</p>
-          <div class="tip-example">"Pluie légère → distance x1.5. Pluie forte → distance x2 minimum. Aquaplaning → ne freine pas brusquement."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-cloud-fog"></i> Brouillard</h4>
-          <p>Brouillard dense (visibilité &lt; 50m) : antibrouillard avant et arrière obligatoires. Vitesse réduite à 50 km/h max hors agglomération.</p>
-          <div class="tip-example">"Brouillard + autoroute → 50 km/h, antibrouillard AR obligatoire, maintenir la distance."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-moon"></i> Conduite de nuit</h4>
-          <p>Feux de croisement en agglomération, de route hors agglomération. Éblouissement : regard légèrement à droite, ralentis.</p>
-          <div class="tip-example">"Éblouissement par un véhicule venant en sens inverse → regard bord droit de la chaussée + réduire vitesse."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-snowflake"></i> Neige et verglas</h4>
-          <p>Distance de sécurité multipliée par 5 à 10. Freine doucement, évite les changements brusques de direction. Vitesse très réduite.</p>
-          <div class="tip-example">"Verglas → à 50 km/h, distance d'arrêt = 150–200m. Ralentis avant les courbes."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="theo-distances" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card">
-          <h4><i class="ti ti-ruler"></i> Règle des 2 secondes</h4>
-          <p>Distance de sécurité minimale = 2 secondes de temps de parcours après le véhicule précédent. Par temps sec et bonne visibilité.</p>
-          <div class="tip-example">"Voiture devant dépasse un poteau → tu dois dépasser ce même poteau 2 secondes plus tard minimum."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-arrows-left-right"></i> Distance par météo</h4>
-          <p>Pluie : x2 (4 secondes). Neige : x5 (10 secondes). Brouillard dense : adapter à la visibilité réelle.</p>
-          <div class="tip-example">"Verglas à 90 km/h → distance d'arrêt peut atteindre 270 mètres."</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-parking"></i> Distances de stationnement</h4>
-          <p>5m avant un carrefour, 15m d'un arrêt de tram/bus, 3m d'une entrée charretière, 1m d'un panneau de signalisation.</p>
-          <div class="tip-example">"Question sur stationnement interdit : vérifie la distance ET la signalisation horizontale/verticale."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-car-crash"></i> Distance de freinage</h4>
-          <p>À 50 km/h : ~28m de freinage + ~14m de réaction = ~42m total. À 90 km/h : ~90m freinage + ~25m réaction = ~115m.</p>
-          <div class="tip-example">"La distance de freinage augmente avec le carré de la vitesse : doubler la vitesse = x4 la distance."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="theo-erreurs" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card danger">
-          <h4><i class="ti ti-x"></i> Lire trop vite</h4>
-          <p>L'erreur n°1 : répondre avant d'avoir fini de lire. Les derniers mots d'une question peuvent tout inverser.</p>
-          <div class="tip-example">"...sauf si le feu est vert." → sans ce bout de phrase, la réponse serait incorrecte.</div>
-        </div>
-        <div class="tip-card danger">
-          <h4><i class="ti ti-x"></i> Confondre céder / priorité</h4>
-          <p>"Céder le passage" ≠ "s'arrêter obligatoirement". Avec un panneau céder : tu peux passer si la voie est libre sans danger.</p>
-          <div class="tip-example">"Panneau céder = ralentir, observer, et passer uniquement si aucun véhicule n'est en approche."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-alert-circle"></i> Oublier les zones spéciales</h4>
-          <p>Zone 30, zone résidentielle, zone piétonne ont des règles différentes sur la vitesse, le stationnement et la priorité.</p>
-          <div class="tip-example">"Zone résidentielle : piétons prioritaires partout, vitesse max 20 km/h."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-alert-circle"></i> Négliger les questions alcool/drogues</h4>
-          <p>Ces questions ont souvent des réponses absolues. Les taux légaux sont précis et invariables — mémorise-les.</p>
-          <div class="tip-example">"Taux légal : 0.22 mg/l en haleine ou 0.5 g/l dans le sang. Jeunes conducteurs : 0."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="theo-entrainement" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card blue">
-          <h4><i class="ti ti-target"></i> Plan de révision sur 4 semaines</h4>
-          <p>Semaine 1–2 : règles de base, priorités, panneaux. Semaine 3 : questions pièges + images. Semaine 4 : tests complets chronométrés.</p>
-          <div class="tip-example">"Objectif : 4–5 tests complets réussis à >90% avant de passer l'examen réel."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-repeat"></i> Répétition espacée</h4>
-          <p>Ne te contente pas de relire — refais les questions que tu as ratées le lendemain, puis dans 3 jours, puis dans 7 jours.</p>
-          <div class="tip-example">"Erreur sur une question → crée une fiche mentale ou note la règle sous-jacente."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-device-tablet"></i> Sites recommandés</h4>
-          <p>VRIDEtest.be, Theorie-online.be, Permislib.be — choisir des plateformes à jour avec les questions officielles belges.</p>
-          <div class="tip-example">"500 questions résolues = bon signal. 1000+ = confiance solide pour l'examen."</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-brain"></i> Simuler les conditions réelles</h4>
-          <p>Fais des tests chronométrés (50 questions en 50 minutes) dans le calme, sans interruption. Simule la pression du vrai examen.</p>
-          <div class="tip-example">"Éteins ton téléphone, assois-toi à un bureau, lance le chrono et ne triche pas."</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- EXAMEN PRATIQUE -->
-<section id="section-pratique">
-  <div class="section-inner">
-    <div class="section-header">
-      <h2>Réussir l'examen pratique</h2>
-      <p>Manœuvres, route, comportement avec l'examinateur et gestion du stress.</p>
-    </div>
-
-    <div class="tabs" id="tabs-prat">
-      <button class="tab-btn active" onclick="switchTab('prat','manoeuvres')">Manœuvres</button>
-      <button class="tab-btn" onclick="switchTab('prat','route')">Sur la route</button>
-      <button class="tab-btn" onclick="switchTab('prat','controles')">Contrôles visuels</button>
-      <button class="tab-btn" onclick="switchTab('prat','stress')">Gérer le stress</button>
-      <button class="tab-btn" onclick="switchTab('prat','fautes')">Fautes éliminatoires</button>
-    </div>
-
-    <div id="prat-manoeuvres" class="tab-panel active">
-      <div class="tips-grid">
-        <div class="tip-card">
-          <h4><i class="ti ti-parking"></i> Stationnement en créneau</h4>
-          <p>Positionne-toi parallèle au véhicule de devant (distance ~1m). Tourne complètement, recule, redresse. Effectue tes contrôles visuels à chaque étape.</p>
-          <div class="tip-example">"Rétro gauche → rétro droit → par-dessus l'épaule → avance centimètre par centimètre."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-refresh"></i> Demi-tour</h4>
-          <p>Avant le demi-tour : rétro gauche, angle mort, clignotant gauche. Braquage maximum, vitesse minimum. Attention aux angles morts à la fin.</p>
-          <div class="tip-example">"Ne commence jamais un demi-tour sans regarder par-dessus ton épaule gauche."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-arrow-back-up"></i> Marche arrière droite</h4>
-          <p>Regarde principalement par la lunette arrière. Garde les mains sur le volant, avance lentement. Contrôle tes rétros pour les obstacles latéraux.</p>
-          <div class="tip-example">"Vitesse de marche arrière = allure d'un piéton qui marche doucement."</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-road"></i> Stationnement en bataille</h4>
-          <p>Repère-toi avec les lignes au sol. Distance latérale : 1 porte de voiture de chaque côté minimum. Centré entre les lignes.</p>
-          <div class="tip-example">"Si tu vois les lignes dans les deux rétros : tu es bien centré."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="prat-route" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card">
-          <h4><i class="ti ti-eye"></i> Regarder loin devant</h4>
-          <p>Garde le regard à 12–15 secondes de distance devant toi. Cela t'aide à anticiper, ajuster la vitesse et être plus fluide.</p>
-          <div class="tip-example">"En ville à 50 km/h → regarde à 150–200m minimum. Ça semble loin, ça l'est, c'est normal."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-route-square"></i> Rond-points</h4>
-          <p>Vitesse stable et réduite en entrée. Regarde à gauche, engage seulement si la voie est libre. Signale en sortant, pas en entrant.</p>
-          <div class="tip-example">"Dans le rond-point : clignotant droit UNIQUEMENT quand tu vois ta sortie — pas avant."</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-school"></i> Zones 30 et abords d'école</h4>
-          <p>Vitesse à 30 km/h maximum, distance de sécurité renforcée, vigilance maximale pour les enfants. Ralentis avant même d'apercevoir les abords.</p>
-          <div class="tip-example">"Zone scolaire : ralentis à 30, anticipe les traversées d'enfants, ne dépasse jamais."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-road-off"></i> Pistes cyclables</h4>
-          <p>Avant de tourner à droite : vérifie systématiquement la piste cyclable. Priorité au cycliste dans sa voie. Clignotant, rétro, angle mort.</p>
-          <div class="tip-example">"Tourner à droite = regarder miroir, angle mort droit, puis surveiller la piste cyclable."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="prat-controles" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card">
-          <h4><i class="ti ti-eye-check"></i> Rétros toutes les 5–8 secondes</h4>
-          <p>En conduite normale, jette un œil dans tes rétros régulièrement. L'examinateur observe les mouvements de ta tête.</p>
-          <div class="tip-example">"Toutes les 5–8 secondes : rétro intérieur + rétro extérieur + regard long devant."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-arrows-left-right"></i> Séquence de changement</h4>
-          <p>Avant CHAQUE changement de direction ou de voie : Rétro → Angle mort → Clignotant → Action. Dans cet ordre, sans exception.</p>
-          <div class="tip-example">"Tourne à droite → Rétro droit → Épaule droite → Cligno droit → Tourne."</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-angle"></i> Angles morts</h4>
-          <p>L'angle mort latéral est invisible dans les rétros. Tourne physiquement la tête avant chaque dépassement ou insertion.</p>
-          <div class="tip-example">"Rétro, même parfait, ne remplace pas le regard épaule. Fais-le systématiquement."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-list-check"></i> Démarrage du véhicule</h4>
-          <p>Au départ : ceinture, rétros ajustés, siège, bras de vitesse en position neutre, puis démarrage. Montre à l'examinateur que tu es méthodique.</p>
-          <div class="tip-example">"Avant de démarrer : ceinture → siège → rétros → démarrage → clignotant → angle mort → départ."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="prat-stress" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card blue">
-          <h4><i class="ti ti-heart-rate"></i> Respiration avant de partir</h4>
-          <p>Avant de démarrer : 3 respirations profondes. Ça réduit le cortisol et te remet dans le moment présent.</p>
-          <div class="tip-example">"Inspire 4 sec, retiens 4 sec, expire 6 sec. Répète 3 fois. Ça marche vraiment."</div>
-        </div>
-        <div class="tip-card">
-          <h4><i class="ti ti-user-check"></i> Communiquer avec l'examinateur</h4>
-          <p>Dis à voix haute ce que tu observes si tu te sens bloqué : "Je vais laisser passer ce cycliste avant de tourner." Ça rassure et prouve ton analyse.</p>
-          <div class="tip-example">"Verbaliser = montrer que tu penses à la sécurité. L'examinateur note ça positivement."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-alert-triangle"></i> Après une erreur</h4>
-          <p>Une erreur isolée ne mène pas à l'échec. Continue calmement comme si de rien n'était. Paniquer après une erreur crée la deuxième erreur.</p>
-          <div class="tip-example">"Tu rates un clignotant → ne te juge pas → reprends la séquence normale → avance."</div>
-        </div>
-        <div class="tip-card blue">
-          <h4><i class="ti ti-walk"></i> La veille de l'examen</h4>
-          <p>Pas de révision intensive la veille. Dors bien, mange correctement. Une petite balade à pied dans le calme vaut mieux que relire le code.</p>
-          <div class="tip-example">"Ton cerveau consolide ce qu'il a appris pendant le sommeil. Repose-toi."</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="prat-fautes" class="tab-panel">
-      <div class="tips-grid">
-        <div class="tip-card danger">
-          <h4><i class="ti ti-x"></i> Griller un feu rouge</h4>
-          <p>Faute éliminatoire immédiate et sans appel. En cas de doute sur une phase orange : freine si c'est safe, ne grille jamais.</p>
-          <div class="tip-example">"Feu passe à l'orange → si tu peux t'arrêter sans danger → stop. Si tu es trop proche → passe."</div>
-        </div>
-        <div class="tip-card danger">
-          <h4><i class="ti ti-x"></i> Ignorer un panneau stop</h4>
-          <p>Stop = arrêt complet obligatoire, roues immobiles, pied sur le frein. Même sans trafic visible. Un ralentissement ne suffit pas.</p>
-          <div class="tip-example">"Stop = 3 secondes immobiles minimum. Regarder à gauche, à droite, puis partir."</div>
-        </div>
-        <div class="tip-card danger">
-          <h4><i class="ti ti-x"></i> Mise en danger d'un usager</h4>
-          <p>Tout comportement qui force un autre usager à freiner brutalement, s'écarter ou risquer un accident = faute éliminatoire.</p>
-          <div class="tip-example">"Cycliste qui freine à cause de toi = éliminatoire. Anticipe et cède-lui la priorité."</div>
-        </div>
-        <div class="tip-card warn">
-          <h4><i class="ti ti-alert-circle"></i> Fautes graves (non éliminatoires)</h4>
-          <p>Oublier le clignotant, rater un angle mort, mauvais positionnement : ce sont des points négatifs, pas systématiquement éliminatoires.</p>
-          <div class="tip-example">"3–4 fautes graves sans éliminatoire = peut quand même mener à l'échec. Vise 0."</div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- DOCUMENTS À PRENDRE -->
+<!-- DOCUMENTS -->
 <section id="section-documents" class="section-alt">
   <div class="section-inner">
     <div class="section-header">
@@ -664,100 +633,104 @@
       <p>Ce que tu dois apporter à chaque étape — ne rien oublier.</p>
     </div>
     <div class="accordion">
-
       <div class="acc-item" onclick="toggleAcc(this)">
-        <div class="acc-header">
-          <span><i class="ti ti-certificate" style="margin-right:8px;color:var(--c-primary)"></i>Pour l'examen théorique</span>
-          <i class="ti ti-chevron-down"></i>
-        </div>
+        <div class="acc-header"><span><i class="ti ti-certificate" style="margin-right:8px;color:var(--c-primary)"></i>Pour l'examen théorique</span><i class="ti ti-chevron-down"></i></div>
         <div class="acc-body">
-          <table class="docs-table">
-            <thead><tr><th>Document</th><th>Statut</th><th>Notes</th></tr></thead>
-            <tbody>
-              <tr><td>Carte d'identité belge en cours de validité</td><td><span class="tag tag-required">Obligatoire</span></td><td>Original uniquement</td></tr>
-              <tr><td>Convocation GOCA / VEC / centre agréé</td><td><span class="tag tag-required">Obligatoire</span></td><td>Papier ou email sur smartphone</td></tr>
-              <tr><td>Paiement de l'examen (reçu)</td><td><span class="tag tag-required">Obligatoire</span></td><td>Environ 15–25 €</td></tr>
-              <tr><td>Lunettes ou lentilles (si prescrites)</td><td><span class="tag tag-required">Obligatoire</span></td><td>Si mention sur carte ID médicale</td></tr>
-              <tr><td>Formulaire d'inscription signé</td><td><span class="tag tag-optional">Selon centre</span></td><td>Demande au centre avant</td></tr>
-            </tbody>
-          </table>
+          <table class="docs-table"><thead><tr><th>Document</th><th>Statut</th><th>Notes</th></tr></thead><tbody>
+            <tr><td>Carte d'identité en cours de validité</td><td><span class="tag tag-required">Obligatoire</span></td><td>Original uniquement</td></tr>
+            <tr><td>Convocation GOCA / VEC / centre agréé</td><td><span class="tag tag-required">Obligatoire</span></td><td>Papier ou email sur smartphone</td></tr>
+            <tr><td>Paiement de l'examen (reçu)</td><td><span class="tag tag-required">Obligatoire</span></td><td>Environ 15–25 €</td></tr>
+            <tr><td>Lunettes ou lentilles (si prescrites)</td><td><span class="tag tag-required">Obligatoire</span></td><td>Si mention médicale</td></tr>
+            <tr><td>Formulaire d'inscription signé</td><td><span class="tag tag-optional">Selon centre</span></td><td>Demande au centre avant</td></tr>
+          </tbody></table>
         </div>
       </div>
-
       <div class="acc-item" onclick="toggleAcc(this)">
-        <div class="acc-header">
-          <span><i class="ti ti-car" style="margin-right:8px;color:var(--c-accent)"></i>Pour l'examen pratique</span>
-          <i class="ti ti-chevron-down"></i>
-        </div>
+        <div class="acc-header"><span><i class="ti ti-car" style="margin-right:8px;color:var(--c-accent)"></i>Pour l'examen pratique</span><i class="ti ti-chevron-down"></i></div>
         <div class="acc-body">
-          <table class="docs-table">
-            <thead><tr><th>Document</th><th>Statut</th><th>Notes</th></tr></thead>
-            <tbody>
-              <tr><td>Carte d'identité</td><td><span class="tag tag-required">Obligatoire</span></td><td>Original</td></tr>
-              <tr><td>Permis de conduire provisoire valide</td><td><span class="tag tag-required">Obligatoire</span></td><td>Non expiré</td></tr>
-              <tr><td>Convocation de l'examen pratique</td><td><span class="tag tag-required">Obligatoire</span></td><td>Date et heure exacts</td></tr>
-              <tr><td>Carte d'immatriculation du véhicule</td><td><span class="tag tag-required">Obligatoire</span></td><td>Doit correspondre au véhicule utilisé</td></tr>
-              <tr><td>Preuve d'assurance du véhicule</td><td><span class="tag tag-required">Obligatoire</span></td><td>Vignette verte ou document assureur</td></tr>
-              <tr><td>Certificat de contrôle technique (CT)</td><td><span class="tag tag-required">Obligatoire</span></td><td>Valide et récent</td></tr>
-              <tr><td>Lunettes / lentilles si prescrites</td><td><span class="tag tag-required">Obligatoire</span></td><td>Sans exception</td></tr>
-              <tr><td>Attestation de l'auto-école (si filière auto-école)</td><td><span class="tag tag-optional">Selon filière</span></td><td>Auto-école la fournit</td></tr>
-              <tr><td>Paiement de l'examen</td><td><span class="tag tag-required">Obligatoire</span></td><td>Environ 45–65 €</td></tr>
-            </tbody>
-          </table>
+          <table class="docs-table"><thead><tr><th>Document</th><th>Statut</th><th>Notes</th></tr></thead><tbody>
+            <tr><td>Carte d'identité</td><td><span class="tag tag-required">Obligatoire</span></td><td>Original</td></tr>
+            <tr><td>Permis de conduire provisoire valide</td><td><span class="tag tag-required">Obligatoire</span></td><td>Non expiré</td></tr>
+            <tr><td>Convocation de l'examen pratique</td><td><span class="tag tag-required">Obligatoire</span></td><td>Date et heure exacts</td></tr>
+            <tr><td>Carte d'immatriculation du véhicule</td><td><span class="tag tag-required">Obligatoire</span></td><td>Doit correspondre au véhicule</td></tr>
+            <tr><td>Preuve d'assurance du véhicule</td><td><span class="tag tag-required">Obligatoire</span></td><td>Vignette verte ou document assureur</td></tr>
+            <tr><td>Certificat de contrôle technique (CT)</td><td><span class="tag tag-required">Obligatoire</span></td><td>Valide et récent</td></tr>
+            <tr><td>Paiement de l'examen</td><td><span class="tag tag-required">Obligatoire</span></td><td>Environ 45–65 €</td></tr>
+          </tbody></table>
         </div>
       </div>
-
       <div class="acc-item" onclick="toggleAcc(this)">
-        <div class="acc-header">
-          <span><i class="ti ti-id-badge" style="margin-right:8px;color:var(--c-warn)"></i>Pour la filière libre (conduite accompagnée)</span>
-          <i class="ti ti-chevron-down"></i>
-        </div>
+        <div class="acc-header"><span><i class="ti ti-id-badge" style="margin-right:8px;color:var(--c-warn)"></i>Pour la filière libre (conduite accompagnée)</span><i class="ti ti-chevron-down"></i></div>
         <div class="acc-body">
-          <table class="docs-table">
-            <thead><tr><th>Document</th><th>Statut</th><th>Notes</th></tr></thead>
-            <tbody>
-              <tr><td>Demande de permis provisoire (formulaire officiel)</td><td><span class="tag tag-required">Obligatoire</span></td><td>Disponible à la commune</td></tr>
-              <tr><td>Carte d'identité du candidat</td><td><span class="tag tag-required">Obligatoire</span></td><td>+17 ans</td></tr>
-              <tr><td>Carte d'identité du guide</td><td><span class="tag tag-required">Obligatoire</span></td><td>Minimum 8 ans de permis B</td></tr>
-              <tr><td>Extrait de casier judiciaire du guide</td><td><span class="tag tag-required">Obligatoire</span></td><td>Pas d'infractions graves récentes</td></tr>
-              <tr><td>Permis de conduire du guide (original)</td><td><span class="tag tag-required">Obligatoire</span></td><td>Valide, non suspendu</td></tr>
-              <tr><td>Frais communaux</td><td><span class="tag tag-required">Obligatoire</span></td><td>~15–30 € selon commune</td></tr>
-              <tr><td>Photo d'identité récente</td><td><span class="tag tag-required">Obligatoire</span></td><td>Format officiel</td></tr>
-            </tbody>
-          </table>
+          <table class="docs-table"><thead><tr><th>Document</th><th>Statut</th><th>Notes</th></tr></thead><tbody>
+            <tr><td>Demande de permis provisoire (formulaire officiel)</td><td><span class="tag tag-required">Obligatoire</span></td><td>Disponible à la commune</td></tr>
+            <tr><td>Carte d'identité du candidat</td><td><span class="tag tag-required">Obligatoire</span></td><td>+17 ans</td></tr>
+            <tr><td>Carte d'identité du guide + son permis</td><td><span class="tag tag-required">Obligatoire</span></td><td>Minimum 8 ans de permis B</td></tr>
+            <tr><td>Extrait de casier judiciaire du guide</td><td><span class="tag tag-required">Obligatoire</span></td><td>Sans infractions graves récentes</td></tr>
+            <tr><td>Photo d'identité récente</td><td><span class="tag tag-required">Obligatoire</span></td><td>Format officiel</td></tr>
+            <tr><td>Frais communaux</td><td><span class="tag tag-required">Obligatoire</span></td><td>~15–30 € selon commune</td></tr>
+          </tbody></table>
         </div>
       </div>
-
       <div class="acc-item" onclick="toggleAcc(this)">
-        <div class="acc-header">
-          <span><i class="ti ti-credit-card" style="margin-right:8px;color:var(--c-primary-dark)"></i>Coûts estimatifs (Belgique 2024)</span>
-          <i class="ti ti-chevron-down"></i>
-        </div>
+        <div class="acc-header"><span><i class="ti ti-credit-card" style="margin-right:8px;color:var(--c-primary-dark)"></i>Coûts estimatifs 2024</span><i class="ti ti-chevron-down"></i></div>
         <div class="acc-body">
-          <table class="docs-table">
-            <thead><tr><th>Poste</th><th>Coût estimé</th><th>Info</th></tr></thead>
-            <tbody>
-              <tr><td>Examen théorique</td><td>15–25 €</td><td>Par tentative</td></tr>
-              <tr><td>Examen pratique</td><td>45–65 €</td><td>Par tentative</td></tr>
-              <tr><td>Auto-école (20h minimum)</td><td>1 500–3 000 €</td><td>Variable selon région et école</td></tr>
-              <tr><td>Filière libre (permis provisoire + heures guide)</td><td>600–1 200 €</td><td>Coût moyen estimé</td></tr>
-              <tr><td>Délivrance du permis définitif</td><td>25 €</td><td>En commune</td></tr>
-              <tr><td>Livrets / formations théoriques</td><td>30–80 €</td><td>Optionnel</td></tr>
-            </tbody>
-          </table>
+          <table class="docs-table"><thead><tr><th>Poste</th><th>Coût estimé</th><th>Info</th></tr></thead><tbody>
+            <tr><td>Examen théorique</td><td>15–25 €</td><td>Par tentative</td></tr>
+            <tr><td>Examen pratique</td><td>45–65 €</td><td>Par tentative</td></tr>
+            <tr><td>Auto-école complète</td><td>1 500–3 000 €</td><td>Variable selon région</td></tr>
+            <tr><td>Filière libre</td><td>600–1 200 €</td><td>Coût moyen estimé</td></tr>
+            <tr><td>Délivrance permis définitif</td><td>~25 €</td><td>En commune</td></tr>
+          </tbody></table>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- CHECKLIST INTERACTIF -->
-<section>
+<!-- ROADBOOK -->
+<section id="section-roadbook">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>Le Roadbook</h2>
+      <p>Le carnet de bord de ta formation — compétences à valider, heures à effectuer.</p>
+    </div>
+    <div class="roadbook-grid" style="margin-bottom:2rem;">
+      <div class="rb-card"><div class="rb-num">20h</div><div class="rb-label">Heures minimum de conduite (auto-école)</div></div>
+      <div class="rb-card"><div class="rb-num">6</div><div class="rb-label">Grandes compétences à valider</div></div>
+      <div class="rb-card"><div class="rb-num">2 ans</div><div class="rb-label">Conduite accompagnée (filière libre)</div></div>
+      <div class="rb-card"><div class="rb-num">3</div><div class="rb-label">Contextes obligatoires (ville, nuit, voie rapide)</div></div>
+    </div>
+    <div class="rb-section">
+      <h3><i class="ti ti-map-2"></i> Compétences obligatoires à maîtriser</h3>
+      <div class="rb-list">
+        <div class="rb-row"><i class="ti ti-check"></i><strong>Conduite en ville</strong><span>Priorités, feux, piétons, cyclistes, zones 30, transports en commun</span></div>
+        <div class="rb-row"><i class="ti ti-check"></i><strong>Conduite hors agglomération</strong><span>Routes nationales, dépassements, gestion de la vitesse</span></div>
+        <div class="rb-row"><i class="ti ti-check"></i><strong>Voie rapide / autoroute</strong><span>Insertion, maintien de voie, distances, sorties</span></div>
+        <div class="rb-row"><i class="ti ti-check"></i><strong>Conduite de nuit</strong><span>Feux, éblouissement, visibilité réduite, vigilance accrue</span></div>
+        <div class="rb-row"><i class="ti ti-check"></i><strong>Manœuvres</strong><span>Créneau, bataille, demi-tour, marche arrière, stationnement</span></div>
+        <div class="rb-row"><i class="ti ti-check"></i><strong>Conduite économique / éco-conduite</strong><span>Anticipation, gestion de l'accélérateur, passages de vitesse adaptés</span></div>
+      </div>
+    </div>
+    <div class="rb-section">
+      <h3><i class="ti ti-clipboard-check"></i> Ce que le roadbook évalue concrètement</h3>
+      <div class="rb-list">
+        <div class="rb-row"><i class="ti ti-eye"></i><strong>Contrôles visuels</strong><span>Rétros, angles morts, regard loin devant — évalués à chaque leçon</span></div>
+        <div class="rb-row"><i class="ti ti-arrows-left-right"></i><strong>Positionnement</strong><span>Voie correcte, distance latérale, centrage dans les virages</span></div>
+        <div class="rb-row"><i class="ti ti-speedometer"></i><strong>Adaptation de la vitesse</strong><span>Zones, conditions météo, présence d'autres usagers</span></div>
+        <div class="rb-row"><i class="ti ti-brain"></i><strong>Anticipation</strong><span>Lire la route, anticiper les comportements des autres usagers</span></div>
+        <div class="rb-row"><i class="ti ti-leaf"></i><strong>Éco-conduite</strong><span>Montées en vitesse progressives, coupure moteur anticipée</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="section-checklist" class="section-alt">
   <div class="section-inner">
     <div class="section-header">
       <h2>Ma checklist avant l'examen</h2>
-      <p>Coche chaque élément pour être sûr d'être prêt. Ta progression se sauvegarde ici.</p>
+      <p>Coche chaque élément pour être sûr d'être prêt.</p>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;">
       <div>
@@ -765,9 +738,9 @@
         <div class="checklist" id="cl-theo">
           <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>J'ai fait plus de 500 questions d'entraînement</span></div>
           <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>J'ai réussi 3 tests complets à plus de 90%</span></div>
-          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>Je connais les taux d'alcool légaux</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>Je connais les taux d'alcool légaux par cœur</span></div>
           <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>J'ai révisé les distances de sécurité par météo</span></div>
-          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>J'ai ma carte d'identité et la convocation</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>J'ai ma carte d'identité et ma convocation</span></div>
           <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>J'ai payé l'examen et gardé le reçu</span></div>
           <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>Je sais comment me rendre au centre d'examen</span></div>
         </div>
@@ -783,7 +756,7 @@
           <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>Je sais faire un créneau et un demi-tour</span></div>
           <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>J'ai dormi au moins 7 heures la nuit précédente</span></div>
           <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>Je sais où se trouve le centre d'examen</span></div>
-          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>J'ai fait une dernière conduite d'entraînement la semaine d'avant</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><i class="ti ti-check"></i></div><span>J'ai fait une dernière conduite d'entraînement récemment</span></div>
         </div>
         <div class="progress-track" style="margin-top:12px;"><div class="progress-fill" id="prog-prat" style="width:0%"></div></div>
         <p style="font-size:12px;color:var(--text-muted);margin-top:4px;" id="prog-prat-txt">0 / 7 éléments cochés</p>
@@ -793,7 +766,7 @@
 </section>
 
 <!-- RÉGIONS -->
-<section id="section-regions" class="section-alt">
+<section id="section-regions">
   <div class="section-inner">
     <div class="section-header">
       <h2>Infos par région</h2>
@@ -804,75 +777,113 @@
         <h3><i class="ti ti-map-pin" style="margin-right:6px"></i> Flandre</h3>
         <p>Rijschool erkend, VEC, examen en néerlandais. Filière 18 mois disponible.</p>
         <div id="region-vl-detail" style="display:none;margin-top:12px;border-top:1px solid rgba(0,0,0,0.1);padding-top:10px;font-size:13px;">
-          <p>• Examen théorique : VEC (Vlaams Expertisecentrum)<br>• Langue : néerlandais<br>• Filière 18 mois dès 17 ans<br>• Auto-école : rijschool erkend<br>• Site : <a href="https://rijbewijs.be" style="color:var(--c-primary-dark)">rijbewijs.be</a></p>
+          <p>• Examen théorique : VEC<br>• Langue : néerlandais<br>• Filière 18 mois dès 17 ans<br>• Site : rijbewijs.be</p>
         </div>
       </div>
       <div class="region-card region-w" onclick="toggleRegion('region-w-detail')">
         <h3><i class="ti ti-map-pin" style="margin-right:6px"></i> Wallonie</h3>
         <p>GOCA ou centres agréés SPW. Examen en français. Filière libre classique.</p>
         <div id="region-w-detail" style="display:none;margin-top:12px;border-top:1px solid rgba(0,0,0,0.1);padding-top:10px;font-size:13px;">
-          <p>• Examen théorique : GOCA ou centres SPW<br>• Langue : français<br>• Filière libre avec guide agréé<br>• Permis provisoire valable 36 mois<br>• Site : <a href="https://spw.wallonie.be" style="color:#0C447C">spw.wallonie.be</a></p>
+          <p>• Examen théorique : GOCA ou centres SPW<br>• Langue : français<br>• Permis provisoire valable 36 mois<br>• Site : spw.wallonie.be</p>
         </div>
       </div>
       <div class="region-card region-bxl" onclick="toggleRegion('region-bxl-detail')">
         <h3><i class="ti ti-map-pin" style="margin-right:6px"></i> Bruxelles</h3>
-        <p>Bruxelles Mobilité, examen FR/NL. Spécificités urbaines : trams, zones 30.</p>
+        <p>Bruxelles Mobilité, examen FR/NL. Nombreuses zones 30 et trams.</p>
         <div id="region-bxl-detail" style="display:none;margin-top:12px;border-top:1px solid rgba(0,0,0,0.1);padding-top:10px;font-size:13px;">
-          <p>• Examen théorique : centres agréés Bruxelles Mobilité<br>• Langues : FR ou NL<br>• Densité trams et bus élevée → priorité aux transports<br>• Zones 30 très nombreuses<br>• Site : <a href="https://mobilite.brussels" style="color:#633806">mobilite.brussels</a></p>
+          <p>• Langues : FR ou NL<br>• Densité trams et bus élevée<br>• Zones 30 très nombreuses<br>• Site : mobilite.brussels</p>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FOOTER -->
 <footer>
   <p>PermisGuide BE — Guide non officiel mis à jour 2024. Vérifie toujours les informations auprès des organismes officiels (GOCA, VEC, Bruxelles Mobilité, SPW).</p>
   <p style="margin-top:8px;opacity:0.6;font-size:12px;">Développé avec ❤ pour tous les futurs conducteurs belges.</p>
 </footer>
 
 <script>
-  function scrollTo(id) {
+  // NAV
+  function scrollToSection(id) {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function toggleMenu() {
     const nav = document.getElementById('mobile-nav');
+    const btn = document.getElementById('hamburger');
     nav.classList.toggle('open');
+    btn.classList.toggle('open');
   }
+
+  // OVERLAY PAGES
+  function openPage(id) {
+    document.getElementById(id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+    window.scrollTo(0,0);
+  }
+  function closePage(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // TIMELINE
   function toggleTL(item) {
     const body = item.querySelector('.tl-body');
     body.classList.toggle('open');
   }
-  function switchTab(prefix, id) {
+
+  // TABS (overlay pages)
+  function switchTabPage(prefix, id) {
     const panels = document.querySelectorAll(`[id^="${prefix}-"]`);
     panels.forEach(p => p.classList.remove('active'));
-    const tabs = document.querySelectorAll(`#tabs-${prefix} .tab-btn`);
-    tabs.forEach(t => t.classList.remove('active'));
+    document.querySelectorAll(`#tabs-${prefix} .tab-btn`).forEach(t => t.classList.remove('active'));
     document.getElementById(`${prefix}-${id}`).classList.add('active');
     event.target.classList.add('active');
   }
+
+  // EPREUVES
+  function showEpreuve(id, card) {
+    document.querySelectorAll('#ep-grid .ep-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    ['ep-manoeuvres','ep-ville','ep-autoroute','ep-visuels','ep-stress','ep-fautes'].forEach(pid => {
+      const el = document.getElementById(pid);
+      if (el) el.classList.remove('active');
+    });
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
+  }
+
+  // ACCORDION
   function toggleAcc(item) {
     item.classList.toggle('open');
-    const body = item.querySelector('.acc-body');
-    body.classList.toggle('open');
+    item.querySelector('.acc-body').classList.toggle('open');
   }
+
+  // QA
+  function toggleQA(item) {
+    item.classList.toggle('open');
+  }
+
+  // REGION
   function toggleRegion(id) {
     const el = document.getElementById(id);
     el.style.display = el.style.display === 'none' ? 'block' : 'none';
   }
+
+  // CHECKLIST
   function toggleCheck(item) {
     item.classList.toggle('checked');
     updateProgress();
   }
   function updateProgress() {
     ['theo','prat'].forEach(id => {
-      const cl = document.getElementById(`cl-${id}`);
-      const items = cl.querySelectorAll('.check-item');
+      const cl = document.getElementById('cl-' + id);
+      const total = cl.querySelectorAll('.check-item').length;
       const checked = cl.querySelectorAll('.check-item.checked').length;
-      const pct = Math.round((checked / items.length) * 100);
-      document.getElementById(`prog-${id}`).style.width = pct + '%';
-      document.getElementById(`prog-${id}-txt`).textContent = `${checked} / ${items.length} éléments cochés`;
+      const pct = Math.round((checked / total) * 100);
+      document.getElementById('prog-' + id).style.width = pct + '%';
+      document.getElementById('prog-' + id + '-txt').textContent = checked + ' / ' + total + ' éléments cochés';
     });
   }
 </script>
